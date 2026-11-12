@@ -70,44 +70,6 @@ docs/provision-usage.md.
   overrides it for one run. `bamboo-specs/.credentials` is generated from it,
   never hand-maintained
 
-## Layout map
-
-Plan root is `bamboo-specs/src/main/java/lab/` (`$(LAB)` in the Makefile) —
-one directory per Bamboo plan, holding its spec AND the code it runs:
-
-- `lab/<planid>/` — `<Name>Spec.java` + `scripts/` for that plan alone;
-  the scripts are the CI-agnostic core, called by both the spec and the Makefile
-- `lab/shared/` — used by 2+ plans: `SpecConstants.java`,
-  `python/forgelab/` (the lab's one library, stdlib only; `credentials.py` writes
-  `~/.forgelab/<cluster>-credentials.yml`, referenced by the registry, never inlined),
-  `terraform/` (`modules/multipass/` = swappable VM backend boundary), `ansible/`
-- `lab/bamlab/` — `BAMLAB-*`: synthetic plans with fixed outcomes (a parent
-  with child plans, a first-attempt-fails child, a slow one, a failing one) for
-  trying bam against this Bamboo. One spec class publishes all eight, leaves
-  first; every job runs `scripts/lab_step.py`. See its README
-- `infra/` — lab operations NOT run by any plan: `helm/` chart values,
-  `agent/` host-agent install+run, `scripts/` license fetch
-- `cluster_configs/` — committed input, one `<name>_cluster.yaml` per cluster:
-  its type, its node sizing, and which technologies it runs. Parsed and
-  validated by `forgelab/clusterconfig.py`, which expands it into the Terraform
-  `nodes` map, the ansible inventory groups, and the registry's sizing — so
-  those three can no longer disagree. Repo-relative, unlike
-  `cluster_registered/`: it is committed, so every Bamboo checkout carries it
-- `cluster_registered/` — generated output, tracked, owned by PROV/DEPROV:
-  `<cluster>_cluster_info.yml` (IPs, sizing, ssh hints, installed components)
-  written by provision after verify passes, deleted by deprovision. The
-  pipeline never commits it — you do. Location resolves
-  `$FORGELAB_REGISTRY_DIR` → `~/.forgelab/registry_dir` (one line, seeded by
-  `agent-run`) → this checkout. Bamboo gives each plan its own throwaway
-  checkout, so a repo-relative path strands PROV's file where DEPROV can never
-  delete it; the pointer file is read per run, so a long-running agent picks up
-  a change without a restart
-- Python and Terraform inside a Maven source root is deliberate — one lookup
-  per plan. Maven compiles `.java` and ignores the rest.
-- `infra/` may import `forgelab` and nothing else under `lab/`; the dependency
-  direction is one-way and no plan reaches into another plan's directory
-- Python tests live in `bamboo-specs/src/test/python/`
-
 ## Adding a plan
 
 Full contract in `bamboo-specs/src/main/java/lab/README.md`. In short:
