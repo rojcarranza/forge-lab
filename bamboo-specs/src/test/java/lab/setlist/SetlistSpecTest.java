@@ -3,6 +3,7 @@ package lab.setlist;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import com.atlassian.bamboo.specs.api.builders.permission.PermissionType;
 import com.atlassian.bamboo.specs.api.model.plan.PlanProperties;
 import com.atlassian.bamboo.specs.api.util.EntityPropertiesBuilders;
 import java.util.LinkedHashMap;
@@ -54,14 +55,22 @@ public class SetlistSpecTest {
     @Test
     public void ciAndItsChildrenFollowFeatureBranches() {
         for (String key : List.of("SETLIST-CI", "SETLIST-IT", "SETLIST-PACKAGE")) {
-            assertTrue(key, byKey().get(key).getPlanBranchManagementProperties() != null);
+            assertEquals(key, "^feat/.*", byKey().get(key).getPlanBranchManagementProperties()
+                    .getCreatePlanBranch().getMatchingPattern());
         }
     }
 
     @Test
-    public void everyPlanLetsSignedInUsersViewAndBuild() {
-        var perms = new SetlistSpec().permissions();
-        assertEquals(6, perms.size());
-        perms.forEach(EntityPropertiesBuilders::build);
+    public void everyPlanLetsSignedInUsersViewConfigureAndBuild() {
+        var perms = new SetlistSpec().permissions().stream()
+                .map(EntityPropertiesBuilders::build).collect(Collectors.toList());
+        assertEquals(byKey().size(), perms.size());
+        for (var p : perms) {
+            assertEquals(Set.of(PermissionType.VIEW, PermissionType.VIEW_CONFIGURATION, PermissionType.BUILD),
+                    p.getPermissions().getLoggedInUserPermissions().getPermissionTypes());
+        }
+        assertEquals(byKey().keySet(), perms.stream()
+                .map(p -> "SETLIST-" + p.getPlanIdentifier().getKey().getKey())
+                .collect(Collectors.toSet()));
     }
 }

@@ -20,10 +20,10 @@ same branch.
 | Plan | Does | Try with bam |
 | --- | --- | --- |
 | `SETLIST-CI` | gofmt, vet, 36 unit tests on `main` and every `feat/*` branch (polls every 2 min); on success triggers IT and PACKAGE | `watch`, `build tree`, `status` |
-| `SETLIST-IT` | end-to-end tests; the first attempt of every 4th build fails on `TestShareSetlist_NotifyTimeout`, a restart passes | `build rerun`, `--rerun-failed`, plan stats |
-| `SETLIST-PACKAGE` | versioned linux binary, tarball artifact | artifacts |
+| `SETLIST-IT` | end-to-end tests; the first attempt of every 4th build fails on `TestShareSetlist_NotifyTimeout`, a restart passes | `build rerun`, `plan stats` |
+| `SETLIST-PACKAGE` | versioned linux binary, tarball artifact | `build tree` (runs as CI's child), `build show` |
 | `SETLIST-LOAD` | ~3 min under load; fails on errors or p95 over 250 ms | `build cancel`, `queue` while it holds the host agent |
-| `SETLIST-DEPLOY` | variables `environment` (dev), `version`, `region` (eu), `replicas` (2), `db_password` (masked); builds the image and rolls it out to namespace `setlist-<environment>` | `run` with `--var`, `target add` |
+| `SETLIST-DEPLOY` | variables `environment` (dev), `version`, `region` (eu), `replicas` (2), `db_password` (masked); builds the image and rolls it out to namespace `setlist-<environment>` | `run` with `--var`, `preset add --plan SETLIST-DEPLOY` |
 | `SETLIST-SMOKE` | checks `/health` (and the deployed version) and `/api/setlists`; variables `environment`, `version` | `run`, sets |
 
 ```
@@ -46,7 +46,7 @@ non-admin demo user such as `jdoe` can run, stop and inspect them. Branch plans
 inherit them from their parent plan. There is no per-user grant. Checked with
 a `jdoe` token: `GET /plan/SETLIST-DEPLOY?expand=variableContext` lists the five
 variables, and a queued `SETLIST-LOAD` build was stopped with
-`DELETE /queue/SETLIST-LOAD-<n>`.
+`DELETE /queue/SETLIST-LOAD-LOAD-<n>` (the job key).
 
 A branch plan appears when Bamboo's branch detection (every 5 minutes) sees a
 new `feat/*` branch. To get one at once, create it by hand:
