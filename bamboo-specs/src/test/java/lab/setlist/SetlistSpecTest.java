@@ -57,4 +57,11 @@ public class SetlistSpecTest {
             assertTrue(key, byKey().get(key).getPlanBranchManagementProperties() != null);
         }
     }
+
+    @Test
+    public void everyPlanLetsSignedInUsersViewAndBuild() {
+        var perms = new SetlistSpec().permissions();
+        assertEquals(6, perms.size());
+        perms.forEach(EntityPropertiesBuilders::build);
+    }
 }

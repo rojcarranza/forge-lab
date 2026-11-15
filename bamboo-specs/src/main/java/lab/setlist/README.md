@@ -40,6 +40,15 @@ frets from the nut, so G up 5 gives B, not C. CI on that branch fails in three
 packages and never triggers IT or PACKAGE. Fix it with a one-line change to
 `capoShift` in `transpose/transpose.go`.
 
+Every plan lets any signed-in user view and build it (the spec publishes that
+permission), so a non-admin demo user such as `jdoe` can run them.
+
+A branch plan appears when Bamboo's branch detection (every 5 minutes) sees a
+new `feat/*` branch. To get one at once, create it by hand:
+`PUT /rest/api/latest/plan/SETLIST-CI/branch/capo-transpose?vcsBranch=feat/capo-transpose`
+(the branch plan is `SETLIST-CI0`; do the same for `SETLIST-IT` and
+`SETLIST-PACKAGE`).
+
 Every job requires `agent.role=host`: they need `go`, `docker` and `kubectl`
 on the agent, and the IT marker below lives in the agent's home.
 
@@ -107,5 +116,13 @@ AGENT_HOME=~/.forgelab/bamboo-agent-home-lab infra/agent/install_agent.py
 `setlist_step.py deploy` detects a kind node (a docker container named like a
 cluster node) and loads the freshly built image into it; on Rancher Desktop
 the image store is shared and nothing is loaded. Approve the agent once in
-Administration > Agents, and publish with a personal access token for an admin
+Administration > Agents (Agent authentication tab), and publish with a personal access token for an admin
 (`~/.forgelab/bamboo_pat`).
+
+Publish the plans with
+`mvn -q compile exec:java -Dexec.mainClass=lab.setlist.SetlistSpec` from
+`bamboo-specs/`, or let `make specs-publish` do it. The setlist-service
+repository must be public: Bamboo checks it out without credentials.
+
+Plans allow one concurrent build in this Bamboo licence, so a running
+`SETLIST-LOAD` (about three minutes) makes every other build wait in the queue.

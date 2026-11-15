@@ -3,6 +3,9 @@ package lab.setlist;
 import com.atlassian.bamboo.specs.api.BambooSpec;
 import com.atlassian.bamboo.specs.api.builders.BambooKey;
 import com.atlassian.bamboo.specs.api.builders.Variable;
+import com.atlassian.bamboo.specs.api.builders.permission.PermissionType;
+import com.atlassian.bamboo.specs.api.builders.permission.Permissions;
+import com.atlassian.bamboo.specs.api.builders.permission.PlanPermissions;
 import com.atlassian.bamboo.specs.api.builders.plan.Job;
 import com.atlassian.bamboo.specs.api.builders.plan.Plan;
 import com.atlassian.bamboo.specs.api.builders.plan.PlanIdentifier;
@@ -145,12 +148,27 @@ public class SetlistSpec {
         return List.of(integration(), pack(), ci(), load(), deploy(), smoke());
     }
 
+    /**
+     * Any signed-in user may view and run every plan: the demo user is not an
+     * admin. Fine for a throwaway lab; do not copy this to a shared Bamboo.
+     */
+    List<PlanPermissions> permissions() {
+        return plans().stream()
+                .map(p -> new PlanPermissions(new PlanIdentifier(PROJECT_KEY, p.getKey().toString()))
+                        .permissions(new Permissions()
+                                .loggedInUserPermissions(PermissionType.VIEW, PermissionType.BUILD)))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     public static void main(String[] args) {
         BambooServer server = new BambooServer(SpecConstants.BAMBOO_URL);
         SetlistSpec spec = new SetlistSpec();
         server.publish(spec.repository());
         for (Plan plan : spec.plans()) {
             server.publish(plan);
+        }
+        for (PlanPermissions permissions : spec.permissions()) {
+            server.publish(permissions);
         }
     }
 }
