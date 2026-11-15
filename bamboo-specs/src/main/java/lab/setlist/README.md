@@ -19,7 +19,7 @@ same branch.
 
 | Plan | Does | Try with bam |
 | --- | --- | --- |
-| `SETLIST-CI` | gofmt, vet, 30 unit tests on `main` and every `feat/*` branch (polls every 2 min); on success triggers IT and PACKAGE | `watch`, `build tree`, `status` |
+| `SETLIST-CI` | gofmt, vet, 36 unit tests on `main` and every `feat/*` branch (polls every 2 min); on success triggers IT and PACKAGE | `watch`, `build tree`, `status` |
 | `SETLIST-IT` | end-to-end tests; the first attempt of every 4th build fails on `TestShareSetlist_NotifyTimeout`, a restart passes | `build rerun`, `--rerun-failed`, plan stats |
 | `SETLIST-PACKAGE` | versioned linux binary, tarball artifact | artifacts |
 | `SETLIST-LOAD` | ~3 min under load; fails on errors or p95 over 250 ms | `build cancel`, `queue` while it holds the host agent |
