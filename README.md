@@ -18,7 +18,10 @@ Keycloak, HDFS, OpenSearch and k9s once a cluster is up.
 
 [`bamboo-specs/src/main/java/lab/bamlab/README.md`](bamboo-specs/src/main/java/lab/bamlab/README.md)
 covers `BAMLAB`, synthetic plans with known outcomes for trying the `bam` CLI
-against this Bamboo.
+against this Bamboo, and
+[`bamboo-specs/src/main/java/lab/setlist/README.md`](bamboo-specs/src/main/java/lab/setlist/README.md)
+covers `SETLIST`, real pipelines (CI, deploy, smoke, load) for a sample Go
+service, so bam has realistic builds to demonstrate on.
 
 ## What is this
 

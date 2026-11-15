@@ -24,9 +24,12 @@ lab/
 ├── specspublish/               # FORGE-SPECS
 │   ├── PublishSpecsSpec.java
 │   └── scripts/publish_specs.py
-└── bamlab/                     # BAMLAB-* (plans for trying bam)
-    ├── BamLabSpec.java
-    └── scripts/lab_step.py
+├── bamlab/                     # BAMLAB-* (plans for trying bam)
+│   ├── BamLabSpec.java
+│   └── scripts/lab_step.py
+└── setlist/                    # SETLIST-* (real pipelines for a sample service)
+    ├── SetlistSpec.java
+    └── README.md               # service + ci/setlist_step.py live in the setlist-service repo
 ```
 
 Yes, Python and Terraform live inside a Maven source root. That is deliberate:

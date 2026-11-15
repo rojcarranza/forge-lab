@@ -19,6 +19,10 @@ one directory per Bamboo plan, holding its spec AND the code it runs:
   with child plans, a first-attempt-fails child, a slow one, a failing one) for
   trying bam against this Bamboo. One spec class publishes all eight, leaves
   first; every job runs `scripts/lab_step.py`. See its README
+- `lab/setlist/` — `SETLIST-*`: real pipelines (CI → IT/PACKAGE, DEPLOY, SMOKE,
+  LOAD) for a sample Go service in the public setlist-service repo, which also
+  holds the one script every job runs, so this directory holds only the spec
+  and a README. One spec class publishes the linked repository, then six plans
 - Python and Terraform inside a Maven source root is deliberate — one lookup
   per plan. Maven compiles `.java` and ignores the rest.
 - `infra/` may import `forgelab` and nothing else under `lab/`; the dependency
