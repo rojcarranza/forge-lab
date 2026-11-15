@@ -156,7 +156,7 @@ public class SetlistSpec {
         return plans().stream()
                 .map(p -> new PlanPermissions(new PlanIdentifier(PROJECT_KEY, p.getKey().toString()))
                         .permissions(new Permissions()
-                                .loggedInUserPermissions(PermissionType.VIEW, PermissionType.BUILD)))
+                                .loggedInUserPermissions(PermissionType.VIEW, PermissionType.VIEW_CONFIGURATION, PermissionType.BUILD)))
                 .collect(java.util.stream.Collectors.toList());
     }
 

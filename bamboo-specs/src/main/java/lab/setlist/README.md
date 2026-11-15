@@ -40,8 +40,13 @@ frets from the nut, so G up 5 gives B, not C. CI on that branch fails in three
 packages and never triggers IT or PACKAGE. Fix it with a one-line change to
 `capoShift` in `transpose/transpose.go`.
 
-Every plan lets any signed-in user view and build it (the spec publishes that
-permission), so a non-admin demo user such as `jdoe` can run them.
+Every plan lets any signed-in user view it, view its configuration (variables,
+tasks) and build it (the spec publishes those three plan permissions), so a
+non-admin demo user such as `jdoe` can run, stop and inspect them. Branch plans
+inherit them from their parent plan. There is no per-user grant. Checked with
+a `jdoe` token: `GET /plan/SETLIST-DEPLOY?expand=variableContext` lists the five
+variables, and a queued `SETLIST-LOAD` build was stopped with
+`DELETE /queue/SETLIST-LOAD-<n>`.
 
 A branch plan appears when Bamboo's branch detection (every 5 minutes) sees a
 new `feat/*` branch. To get one at once, create it by hand:
