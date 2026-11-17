@@ -745,7 +745,7 @@ plan, holding its spec *and* every piece of code that plan executes.
 ```
 forge-lab/
 ├── README.md                       # this file
-├── CLAUDE.md                       # repo conventions, commands, layout map
+├── CLAUDE.md                       # repo conventions and command reference
 ├── Makefile                        # up / down / provision / deprovision / relicense / lint
 ├── bamboo-specs/                   # Java + Maven (Bamboo Specs plans-as-code)
 │   ├── src/main/java/lab/          # PLAN ROOT — one directory per plan
