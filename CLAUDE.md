@@ -72,23 +72,10 @@ docs/provision-usage.md.
 
 ## Adding a plan
 
-Full contract in `bamboo-specs/src/main/java/lab/README.md`. In short:
-
-1. `lab/<planid>/` — lowercase, no dashes (it is a Java package name)
-2. Spec `lab/<planid>/<Name>Spec.java` + one offline-validation test at
-   `src/test/java/lab/<planid>/<Name>SpecTest.java`
-3. Its scripts in `lab/<planid>/scripts/`; nothing outside that plan uses them
-4. Shared by 2+ plans → `lab/shared/`; never reach into another plan's dir
-5. Not plan-executed → `infra/`, not `lab/`
-6. Nothing to register — the publisher discovers `lab/*/*Spec.java` and
-   derives the class from the path; your spec needs a `main()` calling
-   `BambooServer.publish`
-7. `ScriptTask` bodies are repo-relative from Bamboo's checkout root:
-   `bamboo-specs/src/main/java/lab/<planid>/scripts/<script>.py`
+Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan-layout.md` loads its summary when you edit `lab/`.
 
 ## Conventions
 
-- Commits: Roj's git identity ONLY — no Claude co-author/footers
 - Scripts are Python 3, standard library only (the host agent has no venv).
   Entrypoint filenames use underscores so tests can import them; wrap
   `main(argv)` in `proc.main`; parsing/rendering stays pure, shelling out goes
@@ -98,49 +85,12 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`. In short:
 - Terraform applies run `-parallelism=1` (`terraform.apply_retry`): concurrent
   `multipass launch` races give every VM in the batch the same MAC, hence one
   shared DHCP lease. Do not drop the flag
-- Cluster technologies are opt-in per cluster: `technologies.<name>.enabled` in
-  `cluster_configs/<cluster>_cluster.yaml`. A disabled technology keeps its
-  sizing in the file, unvalidated, and contributes no VMs, no inventory groups
-  and no ansible roles — enablement and sizing cannot disagree because they are
-  the same block. k9s is not a technology — it ships with the k8s role. Secrets
-  live in `~/.forgelab/<cluster>-credentials.yml` (0600), never in
-  `cluster_registered/`
-- A VM's role is its name: `<cluster>-<role>-<n>`. For `cluster_nodes` the role
-  is the key verbatim (`management`, `compute`); for a technology's nodes it is
-  `<technology>-<node>` (`hdfs-namenode`, `opensearch-master`), so two
-  technologies can each own a `master`. The ansible group is the role with `-`
-  replaced by `_`, because ansible warns on dashed group names. Rename a key in
-  the config and the VM name, the group and the registry's `role` field all move
-  together. hdfs owns two node roles — `namenode` (metadata only, no DataNode)
-  and `datanode` — and `clusterconfig` requires exactly one NameNode, since
-  non-HA HDFS has exactly one
-- splunk owns three node roles — `cluster-manager`, `indexer`, `search-head` —
-  with counts fixed by the product: one manager, one search head, two indexers
-  minimum (`replication_factor = 2`). Splunk Enterprise has NO arm64 build, so
-  those VMs run the amd64 build under `qemu-user` translation: ~2 min service
-  start, ~5x native search. The Universal Forwarder on every other node is
-  native arm64. Both roles pin `SPLUNK_OS_USER` in `splunk-launch.conf` before
-  the first start — Splunk otherwise records whoever ran that start and then
-  setuids to a user that cannot read its own `SPLUNK_HOME`. The forwarder runs
-  as root because kubelet keeps `/var/log/pods` root-only. The Developer
-  licence lives at `~/.forgelab/splunk-dev-license.xml`, never in the repo;
-  without it instances fall back to a trial that expires into Splunk Free,
-  which forbids distributed search
-- PROV takes two plan variables: `cluster_name` and `cluster_config` (empty
-  means the config named after the cluster). Nothing overrides the config —
-  it is the single source of truth, validated in `forgelab/clusterconfig.py`
-  and nowhere else
-- PROV and DEPROV each open with a `Validate` stage carrying NO `agent.role`
-  requirement, so a bad cluster name or config fails in seconds on any agent
-  instead of queueing behind the host agent. Entrypoints call `planvars` first
-  as well, so `make provision` fails identically
 - Plans are published two ways and both call
   `lab/specspublish/scripts/publish_specs.py`: the `pre-push` hook on `main`,
   and the FORGE-SPECS plan polling `main` every 3 minutes. There is no list of
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step
 - Push through `git push no-mistakes <branch>`, never `origin`: the
-  `.no-mistakes.yaml` gate runs `make lint` on the Mac, using host pytest (uv),
-  terraform (Homebrew), ansible-lint (Nix) and mvn/java (sdkman). Use `gh-axi`
-  for GitHub, not raw `gh`. Run `/code-review` only on PRs that did not go
-  through no-mistakes
+  `.no-mistakes.yaml` gate runs `make lint` on whichever computer does the work,
+  using host pytest (uv), terraform, ansible-lint and mvn/java (SETUP.md). Run
+  `/code-review` only on PRs that did not go through no-mistakes
