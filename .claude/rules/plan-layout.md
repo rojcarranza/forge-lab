@@ -41,7 +41,7 @@ one directory per Bamboo plan, holding its spec AND the code it runs:
 ## Provisioning
 - PROV takes two plan variables: `cluster_name` and `cluster_config` (empty
   means the config named after the cluster). Nothing overrides the config -
-  it is the single source of truth, validated in `forgelab/clusterconfig.py`
+  it is the single source of truth, validated in `bamboo-specs/src/main/java/lab/shared/python/forgelab/clusterconfig.py`
   and nowhere else
 - PROV and DEPROV each open with a `Validate` stage carrying NO `agent.role`
   requirement, so a bad cluster name or config fails in seconds on any agent

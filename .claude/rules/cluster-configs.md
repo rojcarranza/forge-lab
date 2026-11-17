@@ -2,6 +2,8 @@
 paths:
   - "cluster_configs/**"
   - "bamboo-specs/src/main/java/lab/shared/python/forgelab/clusterconfig.py"
+  - "bamboo-specs/src/main/java/lab/shared/python/forgelab/inventory.py"
+  - "bamboo-specs/src/main/java/lab/shared/python/forgelab/registry.py"
 ---
 
 # Cluster configs
