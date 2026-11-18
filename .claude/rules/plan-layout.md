@@ -27,3 +27,23 @@ one directory per Bamboo plan, holding its spec AND the code it runs:
   per plan. Maven compiles `.java` and ignores the rest.
 - `infra/` may import `forgelab` and nothing else under `lab/`; the dependency
   direction is one-way and no plan reaches into another plan's directory
+
+## Adding a plan
+
+- Plan directory names are lowercase with no dashes (`lab/<planid>/`, a Java package name).
+- Spec `lab/<planid>/<Name>Spec.java` + one offline-validation test at
+  `src/test/java/lab/<planid>/<Name>SpecTest.java`.
+- Nothing to register: the publisher discovers `lab/*/*Spec.java` and derives the class
+  from the path; the spec needs a `main()` calling `BambooServer.publish`.
+- `ScriptTask` bodies are repo-relative from Bamboo's checkout root:
+  `bamboo-specs/src/main/java/lab/<planid>/scripts/<script>.py`.
+
+## Provisioning
+- PROV takes two plan variables: `cluster_name` and `cluster_config` (empty
+  means the config named after the cluster). Nothing overrides the config -
+  it is the single source of truth, validated in `bamboo-specs/src/main/java/lab/shared/python/forgelab/clusterconfig.py`
+  and nowhere else
+- PROV and DEPROV each open with a `Validate` stage carrying NO `agent.role`
+  requirement, so a bad cluster name or config fails in seconds on any agent
+  instead of queueing behind the host agent. Entrypoints call `planvars` first
+  as well, so `make provision` fails identically
