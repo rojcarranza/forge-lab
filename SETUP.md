@@ -134,7 +134,7 @@ for bin in kubectl helm terraform ansible-playbook ansible-lint multipass java m
   command -v "$bin" >/dev/null || echo "MISSING: $bin"
 done
 java -version   # expect 21.x
-make lint       # pytest + terraform + ansible-lint + mvn test — must pass
+make lint       # size check + pytest + terraform + ansible-lint + mvn test - must pass
 ```
 
 `make lint` needs no cluster, so it is the first proof the clone works.

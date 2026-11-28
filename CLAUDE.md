@@ -60,8 +60,11 @@ docs/provision-usage.md.
 - `make addons CLUSTER=lab1 [CONFIG=lab1]` — re-run the install stage only,
   against an existing cluster's inventory. Use it to iterate on an ansible role
   without a full rebuild
-- `make lint` — pytest + terraform fmt/validate + ansible-lint + mvn test
-  (pytest is a host tool like shellcheck was: `uv tool install pytest`)
+- `make lint` - size check + pytest + terraform fmt/validate + ansible-lint +
+  mvn test (pytest is a host tool like shellcheck was: `uv tool install pytest`).
+  The size check (`infra/scripts/size_check.py`) fails on a code file over
+  1,000 lines unless `.baseline-long-files` lists it; a listed file may shrink
+  but never grow
 - `make hooks-install` — one-time: `git config core.hooksPath infra/githooks`,
   so a push to `main` republishes every plan. The hook skips quietly when
   Bamboo is unreachable and never blocks a push

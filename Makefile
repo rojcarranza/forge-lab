@@ -143,6 +143,7 @@ deprovision: ## Tear down cluster: make deprovision CLUSTER=lab1
 
 .PHONY: lint
 lint: ## All static checks
+	infra/scripts/size_check.py
 	pytest bamboo-specs/src/test/python
 	terraform -chdir=$(LAB)/shared/terraform fmt -check -recursive
 	terraform -chdir=$(LAB)/shared/terraform init -backend=false -input=false >/dev/null
