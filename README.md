@@ -772,7 +772,7 @@ forge-lab/
 ├── infra/                          # lab operations, NOT run by any plan
 │   ├── helm/                       # Bamboo + Postgres chart values
 │   ├── agent/                      # host-local agent install/run scripts
-│   └── scripts/                    # license fetch / relicense
+│   └── scripts/                    # license fetch / relicense, size check
 └── docs/                           # PRD, tech spec, design docs
 ```
 
