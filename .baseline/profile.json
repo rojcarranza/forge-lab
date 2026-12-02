@@ -1,0 +1,25 @@
+{
+  "languages": ["python", "java"],
+  "test_command": "pytest bamboo-specs/src/test/python",
+  "lint_steps": {
+    "terraform-fmt": "terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform fmt -check -recursive",
+    "terraform-validate": "sh -c 'terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform init -backend=false -input=false >/dev/null && terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform validate'",
+    "ansible-lint": "sh -c 'cd bamboo-specs/src/main/java/lab/shared/ansible && ansible-lint'",
+    "java-specs": "mvn -f bamboo-specs/pom.xml -q test"
+  },
+  "quick_check": "make quick",
+  "test_picker": "baseline tests",
+  "picker": {
+    "test_files": ["test_*.py"],
+    "run": "pytest {files}",
+    "run_all": "pytest bamboo-specs/src/test/python",
+    "budget_seconds": 120
+  },
+  "nightly_suite": "make nightly",
+  "unit_tests": "pytest bamboo-specs/src/test/python",
+  "unit_time_limit": 5,
+  "nightly_label": "none: no Python test needs a network, a VM or a running service; Bamboo, Kubernetes and Multipass are stubbed",
+  "uses_secrets": false,
+  "rule_files": ["AGENTS.md"],
+  "hooks": ["infra/githooks/pre-push"]
+}

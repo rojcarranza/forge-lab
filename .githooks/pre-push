@@ -1,0 +1,8 @@
+#!/bin/sh
+# baseline shim: the hook itself lives in the baseline copy on this computer.
+hook="${BASELINE_HOME:-$HOME/.baseline}/hooks/pre-push"
+if [ ! -x "$hook" ]; then
+  echo "baseline: $hook is missing. Run: baseline doctor" >&2
+  exit 1
+fi
+exec "$hook" "$@"

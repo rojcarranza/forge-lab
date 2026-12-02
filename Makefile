@@ -141,12 +141,21 @@ deprovision: ## Tear down cluster: make deprovision CLUSTER=lab1
 	@[ -n "$(CLUSTER)" ] || (echo "CLUSTER required"; exit 1)
 	$(LAB)/deprovisioncluster/scripts/deprovision.py $(CLUSTER)
 
-.PHONY: lint
-lint: ## All static checks
-	infra/scripts/size_check.py
-	pytest bamboo-specs/src/test/python
+.PHONY: quick
+quick: ## Before every push (seconds): size limit, Python tests, terraform format
+	baseline size .
+	pytest -q bamboo-specs/src/test/python
 	terraform -chdir=$(LAB)/shared/terraform fmt -check -recursive
-	terraform -chdir=$(LAB)/shared/terraform init -backend=false -input=false >/dev/null
-	terraform -chdir=$(LAB)/shared/terraform validate
-	cd $(LAB)/shared/ansible && ansible-lint
+
+.PHONY: unit
+unit: ## Unit tests only; conftest.py stops any test running past 5 seconds
+	pytest -q bamboo-specs/src/test/python
+
+.PHONY: nightly
+nightly: ## Full suite for main, run nightly: Python tests + Maven spec tests
+	pytest -q bamboo-specs/src/test/python
 	mvn -f bamboo-specs/pom.xml -q test
+
+.PHONY: lint
+lint: ## Every lint step in .baseline/profile.json, all failures listed
+	baseline lint .

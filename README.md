@@ -110,12 +110,12 @@ Install on the Mac host before starting:
 - **jq** — used by scripts to parse JSON (Terraform output, `multipass list --format json`, etc).
 - **JDK 21 + maven** — builds and validates Bamboo Specs (`bamboo-specs/`),
   and runs the Bamboo 12.1.8 agent installer, which needs 21.
-- **shellcheck** and **ansible-lint** — static checks, both part of `make lint`.
+- **ansible-lint** — static check, part of `make lint`.
 
 Quick check that everything is on `PATH`:
 
 ```bash
-for bin in kubectl helm terraform ansible ansible-lint multipass jq mvn shellcheck; do
+for bin in kubectl helm terraform ansible ansible-lint multipass jq mvn; do
   command -v "$bin" >/dev/null || echo "MISSING: $bin"
 done
 java -version   # expect 21.x
@@ -745,7 +745,7 @@ plan, holding its spec *and* every piece of code that plan executes.
 ```
 forge-lab/
 ├── README.md                       # this file
-├── CLAUDE.md                       # repo conventions and command reference
+├── AGENTS.md                       # repo conventions and command reference
 ├── Makefile                        # up / down / provision / deprovision / relicense / lint
 ├── bamboo-specs/                   # Java + Maven (Bamboo Specs plans-as-code)
 │   ├── src/main/java/lab/          # PLAN ROOT — one directory per plan
@@ -790,4 +790,4 @@ a directory per plan, its spec and `scripts/` inside it, anything shared by two
 or more plans in `lab/shared/`, and anything not executed by a plan in
 `infra/`.
 
-See `CLAUDE.md` for the day-to-day command reference and conventions.
+See `AGENTS.md` for the day-to-day command reference and conventions.

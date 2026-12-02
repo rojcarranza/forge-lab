@@ -1,2 +1,2 @@
-# Code files over the size limit when this list was written: path, tab, lines.
-# A listed file may shrink but not grow. Remove a line when its file is under the limit.
+# Code files over the size warning line when this list was written: path, tab, lines.
+# A listed file may shrink but not grow. Remove a line when its file is under the warning line.
