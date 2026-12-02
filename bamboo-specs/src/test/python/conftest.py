@@ -28,10 +28,16 @@ UNIT_TIME_LIMIT_SECONDS = 5  # same number as unit_time_limit in .baseline/profi
 @pytest.fixture(autouse=True)
 def _unit_time_limit():
     """Fail a test that runs past the limit: a unit test stays in memory, and a
-    test waiting on a program or the network is an integration test."""
+    test waiting on a program or the network is an integration test.
+
+    The alarm handler can be caught by code under test (pre_push.main catches
+    BaseException), so it records that it fired and teardown fails the test."""
+    fired = False
+
     def stop(signum, frame):
-        # pytest.fail is not an OSError, so the code under test cannot swallow it
-        pytest.fail(f"unit test ran over {UNIT_TIME_LIMIT_SECONDS}s", pytrace=False)
+        nonlocal fired
+        fired = True
+        raise TimeoutError(f"unit test ran over {UNIT_TIME_LIMIT_SECONDS}s")
 
     previous = signal.signal(signal.SIGALRM, stop)
     signal.alarm(UNIT_TIME_LIMIT_SECONDS)
@@ -40,6 +46,8 @@ def _unit_time_limit():
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)
+    if fired:
+        pytest.fail(f"unit test ran over {UNIT_TIME_LIMIT_SECONDS}s", pytrace=False)
 
 
 @pytest.fixture
