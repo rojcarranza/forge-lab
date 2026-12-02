@@ -3,7 +3,7 @@
 no_ci: true
 allow_repo_commands: false
 commands:
-  lint: baseline lint .
+  lint: "baseline lint ."
 gates:
   - name: unit-tests
     after: test
