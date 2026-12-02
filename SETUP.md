@@ -130,13 +130,15 @@ ansible-galaxy collection install --force -p ~/.ansible/collections \
 
 ```bash
 for bin in kubectl helm terraform ansible-playbook ansible-lint multipass java mvn \
-           uv pytest jq xxd openssl curl python3; do
+           uv pytest jq xxd openssl curl python3 baseline; do
   command -v "$bin" >/dev/null || echo "MISSING: $bin"
 done
 java -version   # expect 21.x
-make lint       # size check + pytest + terraform + ansible-lint + mvn test - must pass
+make quick      # size limit + pytest + terraform fmt, seconds - must pass
+make lint       # baseline lint: size, secret scan, terraform, ansible-lint, mvn test - must pass
 ```
 
+`make lint` runs `baseline lint .`, so the `baseline` program must be installed (`baseline doctor`).
 `make lint` needs no cluster, so it is the first proof the clone works.
 
 ## 3. Start Rancher Desktop

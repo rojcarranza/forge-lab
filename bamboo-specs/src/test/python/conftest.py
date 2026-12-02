@@ -30,7 +30,8 @@ def _unit_time_limit():
     """Fail a test that runs past the limit: a unit test stays in memory, and a
     test waiting on a program or the network is an integration test."""
     def stop(signum, frame):
-        raise TimeoutError(f"unit test ran over {UNIT_TIME_LIMIT_SECONDS}s")
+        # pytest.fail is not an OSError, so the code under test cannot swallow it
+        pytest.fail(f"unit test ran over {UNIT_TIME_LIMIT_SECONDS}s", pytrace=False)
 
     previous = signal.signal(signal.SIGALRM, stop)
     signal.alarm(UNIT_TIME_LIMIT_SECONDS)

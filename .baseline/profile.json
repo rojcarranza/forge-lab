@@ -20,6 +20,6 @@
   "unit_time_limit": 5,
   "nightly_label": "none: no Python test needs a network, a VM or a running service; Bamboo, Kubernetes and Multipass are stubbed",
   "uses_secrets": false,
-  "rule_files": ["CLAUDE.md"],
+  "rule_files": ["AGENTS.md"],
   "hooks": ["infra/githooks/pre-push"]
 }
