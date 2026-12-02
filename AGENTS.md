@@ -97,3 +97,13 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   `.no-mistakes.yaml` gate runs `make lint` on whichever computer does the work,
   using host pytest (uv), terraform, ansible-lint and mvn/java (SETUP.md). Run
   `/code-review` only on PRs that did not go through no-mistakes
+<!-- baseline:start v2 - kept current by baseline -->
+## Working rules
+- Find or create the issue first. Name the branch `<type>/<short-topic>`.
+- Run the quick check, then push once through the gate: no-mistakes.
+- Secrets live in Infisical. Never commit one or put one on a command line.
+- No code file over 1,000 lines.
+- Keep the README and documents current in the same pull request.
+- Read VISION.md before judging what is worth building, once it exists.
+- Write and fix tests by the test rules in `~/.baseline/rules/test-rules.md`.
+<!-- baseline:end -->
