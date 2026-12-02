@@ -8,6 +8,13 @@ For running the Provision plan itself — plan variable values, expected VM
 counts per config, and the per-technology health checks — see
 docs/provision-usage.md.
 
+## Run and test
+
+- Run the quick check before every push: `make quick` (size limit, Python tests, terraform format; seconds)
+- Gate: tests a change reaches run as `baseline tests`, lint as `baseline lint .`; the gate needs the baseline program (`baseline doctor`)
+- `make unit` runs unit tests (5 seconds a test); `make nightly` runs the full suite, Python and Maven, for main
+- No Python test needs a network, a VM or a running service, so none carries a nightly label
+
 ## Commands
 
 - `make bootstrap` — one-shot first-run: namespace, secrets, Postgres + Bamboo,
@@ -60,11 +67,12 @@ docs/provision-usage.md.
 - `make addons CLUSTER=lab1 [CONFIG=lab1]` — re-run the install stage only,
   against an existing cluster's inventory. Use it to iterate on an ansible role
   without a full rebuild
-- `make lint` - size check + pytest + terraform fmt/validate + ansible-lint +
-  mvn test (pytest is a host tool like shellcheck was: `uv tool install pytest`).
-  The size check (`infra/scripts/size_check.py`) fails on a code file over
-  1,000 lines unless `.baseline-long-files` lists it; a listed file may shrink
-  but never grow
+- `make lint` - `baseline lint .`: size check, secret scan, terraform fmt/validate,
+  ansible-lint, mvn test (pytest is a host tool: `uv tool install pytest`).
+  A code file over 1,000 lines fails unless `.baseline-long-files` lists it; a
+  listed file may shrink but never grow
+  Lint findings that existed when baseline was added are listed in
+  `.baseline-lint-known`; only new ones fail
 - `make hooks-install` — one-time: `git config core.hooksPath infra/githooks`,
   so a push to `main` republishes every plan. The hook skips quietly when
   Bamboo is unreachable and never blocks a push
@@ -94,7 +102,7 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step
 - Push through `git push no-mistakes <branch>`, never `origin`: the
-  `.no-mistakes.yaml` gate runs `make lint` on whichever computer does the work,
+  `.no-mistakes.yaml` gate runs `baseline lint .` and `baseline tests` on whichever computer does the work,
   using host pytest (uv), terraform, ansible-lint and mvn/java (SETUP.md). Run
   `/code-review` only on PRs that did not go through no-mistakes
 <!-- baseline:start v2 - kept current by baseline -->

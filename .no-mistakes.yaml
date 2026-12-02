@@ -3,11 +3,11 @@
 no_ci: true
 allow_repo_commands: false
 commands:
-  lint: "make lint && baseline lint ."
+  lint: baseline lint .
 gates:
-  - name: make-lint
+  - name: unit-tests
     after: test
-    command: make lint
+    command: baseline tests
 auto_fix:
   rebase: 0
   lint: 0
