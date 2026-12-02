@@ -110,7 +110,7 @@ Install on the Mac host before starting:
 - **jq** — used by scripts to parse JSON (Terraform output, `multipass list --format json`, etc).
 - **JDK 21 + maven** — builds and validates Bamboo Specs (`bamboo-specs/`),
   and runs the Bamboo 12.1.8 agent installer, which needs 21.
-- **shellcheck** and **ansible-lint** — static checks, both part of `make lint`.
+- **ansible-lint** — static check, part of `make lint`.
 
 Quick check that everything is on `PATH`:
 

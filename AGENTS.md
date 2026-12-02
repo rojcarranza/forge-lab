@@ -68,7 +68,8 @@ docs/provision-usage.md.
   against an existing cluster's inventory. Use it to iterate on an ansible role
   without a full rebuild
 - `make lint` - `baseline lint .`: size check, secret scan, terraform fmt/validate,
-  ansible-lint, mvn test (pytest is a host tool: `uv tool install pytest`).
+  ansible-lint, mvn test; pytest (a host tool: `uv tool install pytest`) runs from
+  `make quick`, `make unit` and `baseline tests`.
   A code file over 1,000 lines fails unless `.baseline-long-files` lists it; a
   listed file may shrink but never grow
   Lint findings that existed when baseline was added are listed in
