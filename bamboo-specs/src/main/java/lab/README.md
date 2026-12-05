@@ -73,8 +73,9 @@ plan → plan.
    One directory per plan spec.
 2. Write the spec as `lab/<planid>/<Name>Spec.java`, package `lab.<planid>`.
    Add one test at `src/test/java/lab/<planid>/<Name>SpecTest.java` calling
-   `EntityPropertiesBuilders.build(...)` — that is the offline validation
-   `make lint` runs.
+   `assertOfflineValid(...)` from `src/test/java/lab/shared/OfflineValidation.java`,
+   which fails with Bamboo's own reason when it rejects the plan.
+   That is the offline validation `make lint` runs.
 3. Put the code it executes in `lab/<planid>/scripts/`. No other plan
    references it.
 4. Reused by 2+ plans? It goes in `lab/shared/python/forgelab/`. A plan never

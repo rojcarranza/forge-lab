@@ -1,5 +1,6 @@
 package lab.specspublish;
 
+import static lab.shared.OfflineValidation.assertOfflineValid;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -18,8 +19,7 @@ public class PublishSpecsSpecTest {
 
     @Test
     public void planIsOfflineValid() {
-        // Throws if the plan is structurally invalid — offline validation.
-        EntityPropertiesBuilders.build(new PublishSpecsSpec().plan());
+        assertOfflineValid(new PublishSpecsSpec().plan());
     }
 
     @Test
