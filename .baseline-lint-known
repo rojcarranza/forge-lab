@@ -37,6 +37,7 @@ one-sentence	docs/superpowers/specs/2026-10-11-bamlab-test-plans-design.md	14
 one-sentence	docs/using-cluster-addons.md	44
 one-sentence	infra/helm/README-secrets.md	5
 step:ansible-lint
+step:checkstyle
 step:java-specs
 step:ruff
 step:ruff	bamboo-specs/src/main/java/lab/deprovisioncluster/scripts/deprovision.py	2

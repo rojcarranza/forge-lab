@@ -6,6 +6,7 @@
     "terraform-validate": "sh -c 'terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform init -backend=false -input=false >/dev/null && terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform validate'",
     "ansible-lint": "sh -c 'cd bamboo-specs/src/main/java/lab/shared/ansible && ansible-lint'",
     "ruff": "uvx ruff@0.17.6 check --quiet --output-format concise .",
+    "checkstyle": "mvn -f bamboo-specs/pom.xml -B -ntp checkstyle:check",
     "java-specs": "mvn -f bamboo-specs/pom.xml -q test"
   },
   "quick_check": "make quick",

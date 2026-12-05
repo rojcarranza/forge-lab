@@ -109,6 +109,7 @@ Install on the Mac host before starting:
 - **multipass** — creates the local VMs pipelines target.
 - **jq** — used by scripts to parse JSON (Terraform output, `multipass list --format json`, etc).
 - **JDK 21 + maven** — builds and validates Bamboo Specs (`bamboo-specs/`),
+  runs the pinned Checkstyle Java linter for `make lint`,
   and runs the Bamboo 12.1.8 agent installer, which needs 21.
 - **ansible-lint** — static check, part of `make lint`.
 - **uv** - its `uvx` runs the pinned ruff Python linter, part of `make lint`.
