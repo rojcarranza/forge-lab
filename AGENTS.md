@@ -68,8 +68,9 @@ docs/provision-usage.md.
   against an existing cluster's inventory. Use it to iterate on an ansible role
   without a full rebuild
 - `make lint` - `baseline lint .`: size check, secret scan, terraform fmt/validate,
-  ansible-lint, mvn test; pytest (a host tool: `uv tool install pytest`) runs from
-  `make quick`, `make unit` and `baseline tests`.
+  ansible-lint, ruff (pinned, run through `uvx`), mvn test; pytest (a host
+  tool: `uv tool install pytest`) runs from `make quick`, `make unit` and
+  `baseline tests`.
   A code file over 1,000 lines fails unless `.baseline-long-files` lists it; a
   listed file may shrink but never grow
   Lint findings that existed when baseline was added are listed in
@@ -104,7 +105,7 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   plan directory is the whole registration step
 - Push through `git push no-mistakes <branch>`, never `origin`: the
   `.no-mistakes.yaml` gate runs `baseline lint .` and `baseline tests` on whichever computer does the work,
-  using host pytest (uv), terraform, ansible-lint and mvn/java (SETUP.md). Run
+  using host pytest (uv), ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md). Run
   `/code-review` only on PRs that did not go through no-mistakes
 <!-- baseline:start v2 - kept current by baseline -->
 ## Working rules
