@@ -1,5 +1,6 @@
 package lab.provisioncluster;
 
+import static lab.shared.OfflineValidation.assertOfflineValid;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -11,8 +12,7 @@ import org.junit.Test;
 public class ProvisionClusterSpecTest {
     @Test
     public void planIsOfflineValid() {
-        // Throws if the plan is structurally invalid — offline validation.
-        EntityPropertiesBuilders.build(new ProvisionClusterSpec().plan());
+        assertOfflineValid(new ProvisionClusterSpec().plan());
     }
 
     @Test
