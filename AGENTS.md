@@ -19,7 +19,7 @@ docs/provision-usage.md.
 
 - `make bootstrap` — one-shot first-run: namespace, secrets, Postgres + Bamboo,
   and Bamboo's UNATTENDED setup (no wizard). Skips the manual license/admin
-  steps and starts the remote-agent JMS broker automatically. Login `admin/admin`
+  steps and starts the remote-agent JMS broker automatically. Login `admin`, password `admin`
 - `make up` / `make down` — CI stack (Bamboo + Postgres) on namespace `ci`
   (`up` needs the secrets from `make bamboo-secrets`; `down` keeps PVCs)
 - `make reset` — DESTRUCTIVE: wipe Bamboo PVCs + DB and reinstall; unattended
@@ -27,7 +27,7 @@ docs/provision-usage.md.
   boot fails with "Shared configuration ... does not exist" (stale DB vs empty
   shared-home)
 - `make bamboo-secrets` — create/refresh the unattended-setup secrets: license
-  (24h timebomb, runtime-only, never committed), sysadmin `admin/admin`, and the
+  (24h timebomb, runtime-only, never committed), sysadmin `admin` (password `admin`), and the
   40-hex agent security token (created once, shared server<->agent)
 - `make ui` — port-forward Bamboo to http://localhost:8085
 - `make bamboo` — the one command for a local plan run, replacing `make up`
@@ -81,12 +81,13 @@ docs/provision-usage.md.
   Bamboo is unreachable and never blocks a push
 - `make specs-publish` — publish every plan now. Needs `make ui` running and
   a Bamboo PAT in `~/.forgelab/bamboo_pat` (chmod 600); `FORGELAB_BAMBOO_PAT`
-  overrides it for one run. `bamboo-specs/.credentials` is generated from it,
-  never hand-maintained
+  overrides it for one run.
+  The `.credentials` file in `bamboo-specs/` is generated from it, never
+  hand-maintained
 
 ## Adding a plan
 
-Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan-layout.md` loads its summary when you edit `lab/`.
+Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan-layout.md` loads its summary when you edit `bamboo-specs/src/main/java/lab/`.
 
 ## Conventions
 
@@ -100,7 +101,8 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   `multipass launch` races give every VM in the batch the same MAC, hence one
   shared DHCP lease. Do not drop the flag
 - Plans are published two ways and both call
-  `lab/specspublish/scripts/publish_specs.py`: the `pre-push` hook on `main`,
+  `bamboo-specs/src/main/java/lab/specspublish/scripts/publish_specs.py`:
+  the `pre-push` hook on `main`,
   and the FORGE-SPECS plan polling `main` every 3 minutes. There is no list of
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step
