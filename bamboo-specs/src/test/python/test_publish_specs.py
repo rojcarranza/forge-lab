@@ -137,16 +137,7 @@ def test_main_runs_maven_from_the_specs_root(publishes, tmp_path):
     assert all(kwargs["cwd"] == tmp_path for _, kwargs in publishes)
 
 
-def test_skip_flag_returns_quietly_when_bamboo_is_down(monkeypatch, capsys):
-    monkeypatch.setattr(publish_specs, "server_reachable", lambda *a, **kw: False)
-    monkeypatch.setattr(
-        publish_specs.proc, "run", lambda *a, **kw: pytest.fail("must not publish")
-    )
-    publish_specs.main(["--skip-if-unreachable"])
-    assert "skipping" in capsys.readouterr().out
-
-
-def test_without_the_flag_an_unreachable_server_is_an_error(monkeypatch):
+def test_an_unreachable_server_is_an_error(monkeypatch):
     monkeypatch.setattr(publish_specs, "server_reachable", lambda *a, **kw: False)
     monkeypatch.setattr(
         publish_specs.proc, "run", lambda *a, **kw: pytest.fail("must not publish")

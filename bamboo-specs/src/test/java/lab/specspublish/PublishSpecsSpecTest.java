@@ -61,7 +61,7 @@ public class PublishSpecsSpecTest {
     @Test
     public void bambooUrlMatchesThePublisher() throws Exception {
         // publish_specs.py probes this URL before publishing to it. Drift here
-        // makes the hook skip silently against a server that is actually up.
+        // makes it report a server that is actually up as unreachable.
         Path publisher = Path.of(
                 "src/main/java/lab/specspublish/scripts/publish_specs.py");
         List<String> lines = Files.readAllLines(publisher);

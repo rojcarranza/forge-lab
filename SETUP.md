@@ -143,6 +143,15 @@ make lint       # baseline lint: size, secret scan, terraform, ansible-lint, ruf
 Its ruff step runs a pinned ruff through `uvx`, which comes with `uv`, so ruff needs no install of its own.
 Its checkstyle step runs the Checkstyle version pinned in `bamboo-specs/pom.xml` through Maven, so it needs only `mvn` and Java.
 
+Then turn on the push hook, once per clone:
+
+```bash
+make hooks-install    # every push now runs baseline's push hook in .githooks
+```
+
+The hook refuses a branch not named `<type>/<topic>`, and a push to `origin` without a passed gate run at that commit.
+It also refuses every push to `main`: `main` moves only through merged pull requests.
+
 ## 3. Start Rancher Desktop
 
 Open Rancher Desktop and enable Kubernetes. In Preferences → Virtual Machine,
@@ -265,11 +274,13 @@ when this step is missing.
 
 ```bash
 make specs-publish
-make hooks-install     # pushes to main now republish every plan
 ```
 
 Re-running `make specs-publish` after a failure is safe — publishing a plan is
 idempotent, so the plans that already landed are simply republished.
+
+From then on, while Bamboo runs, the FORGE-SPECS plan polls `main` every 3 minutes and republishes every plan after each merge.
+Run `make specs-publish` again only to publish sooner.
 
 ## 7. Provision a cluster
 
