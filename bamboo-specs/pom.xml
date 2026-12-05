@@ -32,4 +32,34 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Bound to no phase: it runs only as baseline lint's checkstyle step
+           (mvn checkstyle:check), so `mvn test` and the spec publisher's
+           `mvn compile exec:java` never fail on a finding. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>3.6.0</version>
+        <dependencies>
+          <dependency>
+            <groupId>com.puppycrawl.tools</groupId>
+            <artifactId>checkstyle</artifactId>
+            <version>14.4.0</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <configLocation>${project.basedir}/checkstyle.xml</configLocation>
+          <includeTestSourceDirectory>true</includeTestSourceDirectory>
+          <!-- baseline lint reads a finding as path:line from the repo root.
+               The plugin's own violation lines are relative to this pom's
+               folder; Checkstyle's console lines carry the absolute path,
+               which baseline lint shortens to a repo path. -->
+          <consoleOutput>true</consoleOutput>
+          <logViolationsToConsole>false</logViolationsToConsole>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
