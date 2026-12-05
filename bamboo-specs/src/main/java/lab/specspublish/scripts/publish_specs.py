@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Publish every Bamboo Specs plan in this repo to the Bamboo server.
 
-The single publish path. `make specs-publish`, the pre-push hook and the
-FORGE-SPECS plan all run this file, so the three cannot drift.
+The single publish path. `make specs-publish` and the FORGE-SPECS plan both
+run this file, so the two cannot drift.
 
 There is no list of plans anywhere: the layout is the list. One directory per
 plan under lab/, one <Name>Spec.java inside it, so the classes are discoverable
@@ -23,7 +23,7 @@ from forgelab import paths, proc  # noqa: E402
 # script probes it. PublishSpecsSpecTest pins the two together.
 BAMBOO_URL = "http://localhost:8085"
 
-USAGE = "usage: publish_specs.py [--skip-if-unreachable]"
+USAGE = "usage: publish_specs.py"
 
 # The token env var doubles as the one-off override, so a run needs no file.
 TOKEN_ENV = "FORGELAB_BAMBOO_PAT"  # baseline:allow-secret - a name, not a value
@@ -106,19 +106,10 @@ def publish(class_name: str):
 
 
 def main(argv):
-    skip_if_down = False
-    for arg in argv:
-        if arg == "--skip-if-unreachable":
-            skip_if_down = True
-        else:
-            proc.die(f"unknown argument {arg}\n{USAGE}")
+    if argv:
+        proc.die(f"unknown argument {argv[0]}\n{USAGE}")
 
     if not server_reachable(BAMBOO_URL):
-        # The hook must never block a push; the plan must go red. Same check,
-        # opposite verdicts, which is the only thing the flag decides.
-        if skip_if_down:
-            print(f"==> bamboo unreachable at {BAMBOO_URL} — skipping specs publish")
-            return
         proc.die(f"bamboo unreachable at {BAMBOO_URL} (is `make ui` running?)")
 
     proc.require_tools("mvn")

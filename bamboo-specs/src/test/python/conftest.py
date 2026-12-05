@@ -14,7 +14,6 @@ for path in (
     LAB / "bamlab" / "scripts",
     REPO_ROOT / "infra" / "scripts",
     REPO_ROOT / "infra" / "agent",
-    REPO_ROOT / "infra" / "githooks",
 ):
     sys.path.insert(0, str(path))
 
@@ -30,8 +29,9 @@ def _unit_time_limit():
     """Fail a test that runs past the limit: a unit test stays in memory, and a
     test waiting on a program or the network is an integration test.
 
-    The alarm handler can be caught by code under test (pre_push.main catches
-    BaseException), so it records that it fired and teardown fails the test."""
+    Code under test can catch the handler's TimeoutError (it is an OSError,
+    which the lab's network probes catch), so the handler records that it
+    fired and teardown fails the test."""
     fired = False
 
     def stop(signum, frame):

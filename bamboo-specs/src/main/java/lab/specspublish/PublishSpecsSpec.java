@@ -20,10 +20,10 @@ import lab.shared.SpecConstants;
 /**
  * Republishes every plan in this repo whenever main changes.
  *
- * <p>The pre-push hook covers pushes from the lab's own clone; this plan covers
- * everything else — another machine, a merge in the GitHub UI, a push made while
- * the lab was switched off. Polling rather than a webhook because GitHub cannot
- * reach a Bamboo that only exists behind a local port-forward.
+ * <p>main moves only by merged pull requests, so this plan is the only automatic
+ * publish path; `make specs-publish` is the manual one. Polling rather than a
+ * webhook because GitHub cannot reach a Bamboo that only exists behind a local
+ * port-forward.
  *
  * <p>This spec is discovered by publish_specs.py like any other, so the plan
  * republishes itself. A change here therefore takes effect on the run after the

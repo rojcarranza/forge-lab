@@ -122,9 +122,9 @@ specs-publish: ## Publish all Bamboo Specs plans to the server
 	$(LAB)/specspublish/scripts/publish_specs.py
 
 .PHONY: hooks-install
-hooks-install: ## Point git at infra/githooks (pushes to main republish the plans)
-	git config core.hooksPath infra/githooks
-	@echo "core.hooksPath=infra/githooks — a push to main now publishes the specs"
+hooks-install: ## One-time per clone: every push runs baseline's push hook (.githooks)
+	git config core.hooksPath .githooks
+	@echo "core.hooksPath=.githooks - every push now runs baseline's push hook"
 
 .PHONY: provision
 provision: ## Provision cluster: make provision CLUSTER=lab1 [CONFIG=lab1]

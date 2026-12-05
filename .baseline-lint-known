@@ -5,7 +5,7 @@ one-sentence	.claude/rules/cluster-configs.md	7
 one-sentence	.claude/rules/cluster-registered.md	3
 one-sentence	.claude/rules/plan-layout.md	6
 one-sentence	.claude/rules/splunk.md	5
-one-sentence	AGENTS.md	17
+one-sentence	AGENTS.md	16
 one-sentence	README.md	63
 one-sentence	SETUP.md	22
 one-sentence	bamboo-specs/src/main/java/lab/README.md	12
@@ -71,7 +71,6 @@ step:ruff	bamboo-specs/src/test/python/test_validate_deprov.py	1
 step:ruff	bamboo-specs/src/test/python/test_validate_prov.py	1
 step:ruff	infra/agent/install_agent.py	1
 step:ruff	infra/agent/run_agent.py	1
-step:ruff	infra/githooks/pre_push.py	2
 step:ruff	infra/scripts/get_license.py	1
 step:ruff	infra/scripts/relicense.py	1
 step:ruff	infra/scripts/size_check.py	7
@@ -85,7 +84,6 @@ test-asserts	bamboo-specs/src/test/python/test_deprovision.py	1
 test-asserts	bamboo-specs/src/test/python/test_proc.py	1
 test-asserts	bamboo-specs/src/test/python/test_terraform.py	1
 test-process
-test-process	bamboo-specs/src/test/python/test_pre_push.py	2
 test-process	bamboo-specs/src/test/python/test_proc.py	1
 test-process	bamboo-specs/src/test/python/test_size_check.py	2
 test-process	bamboo-specs/src/test/python/test_terraform.py	3

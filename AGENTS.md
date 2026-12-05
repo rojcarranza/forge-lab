@@ -76,9 +76,9 @@ docs/provision-usage.md.
   listed file may shrink but never grow
   Lint findings that existed when baseline was added are listed in
   `.baseline-lint-known`; only new ones fail
-- `make hooks-install` — one-time: `git config core.hooksPath infra/githooks`,
-  so a push to `main` republishes every plan. The hook skips quietly when
-  Bamboo is unreachable and never blocks a push
+- `make hooks-install` - one-time per clone: `git config core.hooksPath .githooks`,
+  so every push runs baseline's push hook (branch names, and a passed gate run
+  before origin)
 - `make specs-publish` — publish every plan now. Needs `make ui` running and
   a Bamboo PAT in `~/.forgelab/bamboo_pat` (chmod 600); `FORGELAB_BAMBOO_PAT`
   overrides it for one run.
@@ -102,7 +102,7 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   shared DHCP lease. Do not drop the flag
 - Plans are published two ways and both call
   `bamboo-specs/src/main/java/lab/specspublish/scripts/publish_specs.py`:
-  the `pre-push` hook on `main`,
+  `make specs-publish` by hand,
   and the FORGE-SPECS plan polling `main` every 3 minutes. There is no list of
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step

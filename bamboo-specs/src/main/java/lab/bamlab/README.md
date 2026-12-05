@@ -6,8 +6,8 @@ in seconds. They touch no VMs. Every job runs `scripts/lab_step.py`; its flags
 are the whole behaviour. Design:
 `docs/superpowers/specs/2026-10-11-bamlab-test-plans-design.md`.
 
-Published with every other plan (`make specs-publish`, the pre-push hook,
-`FORGE-SPECS`). No plan has a trigger.
+Published with every other plan (`make specs-publish`, `FORGE-SPECS`). No
+plan has a trigger.
 
 ## Plans
 
