@@ -135,11 +135,12 @@ for bin in kubectl helm terraform ansible-playbook ansible-lint multipass java m
 done
 java -version   # expect 21.x
 make quick      # size limit + pytest + terraform fmt, seconds - must pass
-make lint       # baseline lint: size, secret scan, terraform, ansible-lint, mvn test - must pass
+make lint       # baseline lint: size, secret scan, terraform, ansible-lint, ruff, mvn test - must pass
 ```
 
 `make lint` runs `baseline lint .`, so the `baseline` program must be installed (`baseline doctor`).
 `make lint` needs no cluster, so it is the first proof the clone works.
+Its ruff step runs a pinned ruff through `uvx`, which comes with `uv`, so ruff needs no install of its own.
 
 ## 3. Start Rancher Desktop
 

@@ -111,11 +111,12 @@ Install on the Mac host before starting:
 - **JDK 21 + maven** — builds and validates Bamboo Specs (`bamboo-specs/`),
   and runs the Bamboo 12.1.8 agent installer, which needs 21.
 - **ansible-lint** — static check, part of `make lint`.
+- **uv** - its `uvx` runs the pinned ruff Python linter, part of `make lint`.
 
 Quick check that everything is on `PATH`:
 
 ```bash
-for bin in kubectl helm terraform ansible ansible-lint multipass jq mvn; do
+for bin in kubectl helm terraform ansible ansible-lint multipass jq mvn uv; do
   command -v "$bin" >/dev/null || echo "MISSING: $bin"
 done
 java -version   # expect 21.x

@@ -38,6 +38,43 @@ one-sentence	docs/using-cluster-addons.md	44
 one-sentence	infra/helm/README-secrets.md	5
 step:ansible-lint
 step:java-specs
+step:ruff
+step:ruff	bamboo-specs/src/main/java/lab/deprovisioncluster/scripts/deprovision.py	2
+step:ruff	bamboo-specs/src/main/java/lab/deprovisioncluster/scripts/validate_deprov.py	1
+step:ruff	bamboo-specs/src/main/java/lab/provisioncluster/scripts/install.py	2
+step:ruff	bamboo-specs/src/main/java/lab/provisioncluster/scripts/provision.py	4
+step:ruff	bamboo-specs/src/main/java/lab/provisioncluster/scripts/validate_prov.py	1
+step:ruff	bamboo-specs/src/main/java/lab/provisioncluster/scripts/verify.py	2
+step:ruff	bamboo-specs/src/main/java/lab/shared/python/forgelab/clusterconfig.py	1
+step:ruff	bamboo-specs/src/main/java/lab/shared/python/forgelab/inventory.py	1
+step:ruff	bamboo-specs/src/main/java/lab/shared/python/forgelab/sshconf.py	1
+step:ruff	bamboo-specs/src/main/java/lab/specspublish/scripts/publish_specs.py	1
+step:ruff	bamboo-specs/src/test/python/conftest.py	2
+step:ruff	bamboo-specs/src/test/python/test_clusterconfig.py	1
+step:ruff	bamboo-specs/src/test/python/test_credentials.py	1
+step:ruff	bamboo-specs/src/test/python/test_deprovision.py	2
+step:ruff	bamboo-specs/src/test/python/test_get_license.py	1
+step:ruff	bamboo-specs/src/test/python/test_install.py	1
+step:ruff	bamboo-specs/src/test/python/test_inventory.py	1
+step:ruff	bamboo-specs/src/test/python/test_lab_step.py	1
+step:ruff	bamboo-specs/src/test/python/test_paths.py	1
+step:ruff	bamboo-specs/src/test/python/test_planvars.py	1
+step:ruff	bamboo-specs/src/test/python/test_proc.py	1
+step:ruff	bamboo-specs/src/test/python/test_provision.py	1
+step:ruff	bamboo-specs/src/test/python/test_publish_specs.py	1
+step:ruff	bamboo-specs/src/test/python/test_reachability.py	1
+step:ruff	bamboo-specs/src/test/python/test_registry.py	1
+step:ruff	bamboo-specs/src/test/python/test_size_check.py	2
+step:ruff	bamboo-specs/src/test/python/test_terraform.py	1
+step:ruff	bamboo-specs/src/test/python/test_validate_deprov.py	1
+step:ruff	bamboo-specs/src/test/python/test_validate_prov.py	1
+step:ruff	infra/agent/install_agent.py	1
+step:ruff	infra/agent/run_agent.py	1
+step:ruff	infra/githooks/pre_push.py	2
+step:ruff	infra/scripts/get_license.py	1
+step:ruff	infra/scripts/relicense.py	1
+step:ruff	infra/scripts/size_check.py	7
+step:ruff	infra/scripts/start_lab.py	3
 step:terraform-fmt
 step:terraform-validate
 test-asserts
