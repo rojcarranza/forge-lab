@@ -69,9 +69,9 @@ docs/provision-usage.md.
   without a full rebuild
 - `make lint` - `baseline lint .`: size check, secret scan, terraform fmt/validate,
   ansible-lint, ruff (pinned, run through `uvx`), Checkstyle (pinned in
-  `bamboo-specs/pom.xml`, rules in `bamboo-specs/checkstyle.xml`), mvn test; pytest (a host
-  tool: `uv tool install pytest`) runs from `make quick`, `make unit` and
-  `baseline tests`.
+  `bamboo-specs/pom.xml`, rules in `bamboo-specs/checkstyle.xml`), mvn test; pytest
+  (pinned with its Python, run through `uvx`) runs from `make quick`, `make unit`,
+  `make nightly` and `baseline tests`, so it needs no install of its own.
   A code file over 1,000 lines fails unless `.baseline-long-files` lists it; a
   listed file may shrink but never grow
   Lint findings that existed when baseline was added are listed in
@@ -108,7 +108,7 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   plan directory is the whole registration step
 - Push through `git push no-mistakes <branch>`, never `origin`: the
   `.no-mistakes.yaml` gate runs `baseline lint .` and `baseline tests` on whichever computer does the work,
-  using host pytest (uv), ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md). Run
+  using pytest and ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md). Run
   `/code-review` only on PRs that did not go through no-mistakes
 <!-- baseline:start v2 - kept current by baseline -->
 ## Working rules

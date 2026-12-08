@@ -32,15 +32,14 @@ sudo usermod -aG kvm "$USER"
 ## 2. Install tools
 
 Needed on `PATH`: `kubectl`, `helm`, `terraform`, `ansible-playbook`,
-`ansible-lint`, `multipass`, `java` (21), `mvn`, `uv`, `pytest`, `jq`, `xxd`,
+`ansible-lint`, `multipass`, `java` (21), `mvn`, `uv`, `jq`, `xxd`,
 `openssl`, `curl`, `python3`. Rancher Desktop must be installed and running.
 
 ### macOS
 
 ```bash
 brew install --cask rancher multipass temurin@21
-brew install helm terraform ansible ansible-lint jq maven
-uv tool install pytest
+brew install helm terraform ansible ansible-lint jq maven uv
 ```
 
 ### Ubuntu
@@ -109,7 +108,6 @@ mkdir -p ~/.local/opt/maven && curl -fsSL \
 ln -sf ~/.local/opt/maven/bin/mvn ~/.local/bin/
 
 # Python-side tools
-uv tool install pytest
 uv tool install ansible-lint
 ```
 
@@ -130,7 +128,7 @@ ansible-galaxy collection install --force -p ~/.ansible/collections \
 
 ```bash
 for bin in kubectl helm terraform ansible-playbook ansible-lint multipass java mvn \
-           uv pytest jq xxd openssl curl python3 baseline; do
+           uv jq xxd openssl curl python3 baseline; do
   command -v "$bin" >/dev/null || echo "MISSING: $bin"
 done
 java -version   # expect 21.x
@@ -142,6 +140,7 @@ make lint       # baseline lint: size, secret scan, terraform, ansible-lint, ruf
 `make lint` needs no cluster, so it is the first proof the clone works.
 Its ruff step runs a pinned ruff through `uvx`, which comes with `uv`, so ruff needs no install of its own.
 Its checkstyle step runs the Checkstyle version pinned in `bamboo-specs/pom.xml` through Maven, so it needs only `mvn` and Java.
+`make quick`, `make unit`, `make nightly` and `baseline tests` run a pinned pytest on Python 3.12 through `uvx` too, so pytest needs no install either.
 
 Then turn on the push hook, once per clone:
 

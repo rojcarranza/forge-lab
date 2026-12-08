@@ -112,7 +112,8 @@ Install on the Mac host before starting:
   runs the pinned Checkstyle Java linter for `make lint`,
   and runs the Bamboo 12.1.8 agent installer, which needs 21.
 - **ansible-lint** — static check, part of `make lint`.
-- **uv** - its `uvx` runs the pinned ruff Python linter, part of `make lint`.
+- **uv** - its `uvx` runs the pinned ruff Python linter, part of `make lint`,
+  and the pinned pytest, part of `make quick` and `make nightly`.
 
 Quick check that everything is on `PATH`:
 
