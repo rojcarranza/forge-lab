@@ -1,7 +1,6 @@
 {
   "permissions": {
     "deny": [
-      "Bash(git push origin:*)",
       "Bash(git push *--no-verify*)"
     ]
   }

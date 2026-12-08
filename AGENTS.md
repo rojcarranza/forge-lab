@@ -106,10 +106,17 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   and the FORGE-SPECS plan polling `main` every 3 minutes. There is no list of
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step
-- Push through `git push no-mistakes <branch>`, never `origin`: the
-  `.no-mistakes.yaml` gate runs `baseline lint .` and `baseline tests` on whichever computer does the work,
-  using pytest and ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md). Run
-  `/code-review` only on PRs that did not go through no-mistakes
+- Push in two steps.
+  First run the gate as a check, with
+  `git push -o no-mistakes.skip=pr,document,ci,test,intent,review,push no-mistakes <branch>`
+  or, as an agent, `no-mistakes axi run --skip pr,document,ci,test,intent,review,push --intent-file <file>`.
+  Once that run passes, push the same commit with `git push origin <branch>`; the push hook
+  refuses `origin` unless the gate's newest run for the branch passed at that commit.
+  Without the skip list the gate runs its agent steps, and its test step can stop at an
+  approval question nobody answers.
+  The `.no-mistakes.yaml` gate runs `baseline lint .` and `baseline tests` on whichever computer
+  does the work, using pytest and ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md).
+  Run `/code-review` only on PRs that did not go through no-mistakes
 <!-- baseline:start v2 - kept current by baseline -->
 ## Working rules
 - Find or create the issue first. Name the branch `<type>/<short-topic>`.
