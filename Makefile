@@ -1,6 +1,11 @@
 SHELL := /bin/bash
 # Plan root: one directory per Bamboo plan, holding its spec + the code it runs.
 LAB := bamboo-specs/src/main/java/lab
+# uvx fetches this pytest on first use, so no computer needs pytest installed.
+# --python pins the interpreter so every computer tests on the same one: 3.12,
+# Ubuntu 24.04's python3 (pytest 9 needs 3.10 or later).
+# .baseline/profile.json repeats this command in test_command, picker and unit_tests.
+PYTEST := uvx --python 3.12 pytest@9.2.0
 CLUSTER ?=
 TYPE ?=
 ADDONS ?=
@@ -144,16 +149,16 @@ deprovision: ## Tear down cluster: make deprovision CLUSTER=lab1
 .PHONY: quick
 quick: ## Before every push (seconds): size limit, Python tests, terraform format
 	baseline size .
-	pytest -q bamboo-specs/src/test/python
+	$(PYTEST) -q bamboo-specs/src/test/python
 	terraform -chdir=$(LAB)/shared/terraform fmt -check -recursive
 
 .PHONY: unit
 unit: ## Unit tests only; conftest.py stops any test running past 5 seconds
-	pytest -q bamboo-specs/src/test/python
+	$(PYTEST) -q bamboo-specs/src/test/python
 
 .PHONY: nightly
 nightly: ## Full suite for main, run nightly: Python tests + Maven spec tests
-	pytest -q bamboo-specs/src/test/python
+	$(PYTEST) -q bamboo-specs/src/test/python
 	mvn -f bamboo-specs/pom.xml -q test
 
 .PHONY: lint
