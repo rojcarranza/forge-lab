@@ -107,16 +107,12 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step
 - Push in two steps.
-  First run the gate as a check, with
-  `baseline gate`
-  or, as an agent, `baseline gate`.
+  First run `baseline gate`.
   Once that run passes, push the same commit with `git push origin <branch>`; the push hook
-  refuses `origin` unless the gate's newest run for the branch passed at that commit.
-  Without the skip list the gate runs its agent steps, and its test step can stop at an
-  approval question nobody answers.
-  The `.no-mistakes.yaml` gate runs `baseline lint .` and `baseline tests` on whichever computer
+  refuses `origin` unless the gate passed at that commit.
+  The gate runs `baseline lint .` and `baseline tests` on whichever computer
   does the work, using pytest and ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md).
-  Run `/code-review` only on PRs that did not go through no-mistakes
+  Run `/code-review` on every PR.
 <!-- baseline:start v3 - kept current by baseline -->
 ## Working rules
 - Find or create the issue first. Name the branch `<type>/<short-topic>`.
