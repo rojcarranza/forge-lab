@@ -1,0 +1,3 @@
+# The oldest python3 a host runs these scripts with (the macOS system one), so
+# no rewrite may ask for a newer one.
+target-version = "py39"

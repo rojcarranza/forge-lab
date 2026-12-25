@@ -57,8 +57,10 @@ def render(cluster: str, groups, children) -> str:
         "[all:vars]",
         "ansible_user=ubuntu",
         "ansible_ssh_private_key_file=~/.forgelab/id_ed25519",
-        "ansible_ssh_common_args='-o StrictHostKeyChecking=no "
-        "-o UserKnownHostsFile=/dev/null'",
+        (
+            "ansible_ssh_common_args='-o StrictHostKeyChecking=no "
+            "-o UserKnownHostsFile=/dev/null'"
+        ),
         f"cluster_name={cluster}",
     ]
     return "\n".join(lines) + "\n"

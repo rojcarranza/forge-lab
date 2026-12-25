@@ -24,7 +24,7 @@ LICENSE_LABEL = os.environ.get(
 
 # The page embeds its markdown inside JSON, so the newlines around the fenced
 # code block arrive as the literal two-character sequence \n, not real newlines.
-KEY_BLOCK_RE = re.compile(r"```bash\\n(.+?)\\n```", re.S)
+KEY_BLOCK_RE = re.compile(r"```bash\\n(.+?)\\n```", re.DOTALL)
 KEY_CHARS_RE = re.compile(r"[A-Za-z0-9+/=]+")
 
 # Distinct exit codes, preserved from the shell version, so callers can tell a

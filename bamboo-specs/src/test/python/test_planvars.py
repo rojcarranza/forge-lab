@@ -1,7 +1,6 @@
 """Plan variables: the cluster name, and which config a run builds from."""
 
 import pytest
-
 from forgelab import planvars
 from forgelab.proc import LabError
 

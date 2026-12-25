@@ -6,8 +6,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"))
 
-from forgelab import (  # noqa: E402
-    credentials, multipass, paths, planvars, proc, registry, sshconf, terraform,
+from forgelab import (
+    credentials,
+    multipass,
+    paths,
+    planvars,
+    proc,
+    registry,
+    sshconf,
+    terraform,
 )
 
 USAGE = "usage: deprovision.py <cluster_name>"

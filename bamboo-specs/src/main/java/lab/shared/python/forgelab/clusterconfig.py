@@ -61,7 +61,7 @@ def parse(text: str, source: str) -> dict:
             continue
         if stripped.startswith("- ") or stripped == "-":
             _fail(source, lineno, "sequences are not supported")
-        if stripped.startswith("---") or stripped.startswith("..."):
+        if stripped.startswith(("---", "...")):
             _fail(source, lineno, "document markers are not supported")
 
         content = _strip_comment(raw)

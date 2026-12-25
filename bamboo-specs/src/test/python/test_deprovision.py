@@ -1,8 +1,7 @@
 """Orchestration tests for the teardown order, with every external call stubbed."""
 
-import pytest
-
 import deprovision
+import pytest
 from forgelab.multipass import Node
 from forgelab.proc import LabError
 
@@ -29,7 +28,8 @@ def lab(tmp_path, monkeypatch):
             calls.append(("workspace_delete", name))
 
     class FakeMultipass:
-        vms = []
+        def __init__(self):
+            self.vms = []
 
         def list_vms(self, prefix=""):
             return [n for n in self.vms if n.name.startswith(prefix)]

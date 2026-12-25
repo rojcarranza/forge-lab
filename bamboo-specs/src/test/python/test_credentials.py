@@ -1,7 +1,6 @@
 import stat
 
 import pytest
-
 from forgelab import credentials, registry
 
 

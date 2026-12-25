@@ -1,5 +1,4 @@
 import pytest
-
 from forgelab import reachability
 from forgelab.proc import LabError
 

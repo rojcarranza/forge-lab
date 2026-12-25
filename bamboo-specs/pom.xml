@@ -35,7 +35,7 @@
 
   <build>
     <plugins>
-      <!-- Bound to no phase: it runs only as baseline lint's checkstyle step
+      <!-- Bound to no phase: it runs only as make lint's checkstyle step
            (mvn checkstyle:check), so `mvn test` and the spec publisher's
            `mvn compile exec:java` never fail on a finding. -->
       <plugin>
@@ -52,10 +52,9 @@
         <configuration>
           <configLocation>${project.basedir}/checkstyle.xml</configLocation>
           <includeTestSourceDirectory>true</includeTestSourceDirectory>
-          <!-- baseline lint reads a finding as path:line from the repo root.
-               The plugin's own violation lines are relative to this pom's
-               folder; Checkstyle's console lines carry the absolute path,
-               which baseline lint shortens to a repo path. -->
+          <!-- Checkstyle's own console lines carry each finding's full path;
+               the plugin's violation lines would repeat it relative to this
+               pom's folder. -->
           <consoleOutput>true</consoleOutput>
           <logViolationsToConsole>false</logViolationsToConsole>
         </configuration>

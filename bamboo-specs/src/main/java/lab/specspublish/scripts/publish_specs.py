@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"))
 
-from forgelab import paths, proc  # noqa: E402
+from forgelab import paths, proc
 
 # Mirrors SpecConstants.BAMBOO_URL — the Java specs publish to it and this
 # script probes it. PublishSpecsSpecTest pins the two together.
@@ -26,7 +26,7 @@ BAMBOO_URL = "http://localhost:8085"
 USAGE = "usage: publish_specs.py"
 
 # The token env var doubles as the one-off override, so a run needs no file.
-TOKEN_ENV = "FORGELAB_BAMBOO_PAT"  # baseline:allow-secret - a name, not a value
+TOKEN_ENV = "FORGELAB_BAMBOO_PAT"
 
 
 def spec_classes(lab_dir: Path) -> list:

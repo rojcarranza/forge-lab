@@ -10,8 +10,8 @@ docs/provision-usage.md.
 
 ## Run and test
 
-- Run the quick check before every push: `make quick` (size limit, Python tests, terraform format; seconds)
-- Gate: tests a change reaches run as `baseline tests`, lint as `baseline lint .`; the gate needs the baseline program (`baseline doctor`)
+- While working, `make quick` (size limit, Python tests, terraform format; seconds)
+- Before a push, the push hook runs `make lint unit`; run it yourself first to see the findings early
 - `make unit` runs unit tests (5 seconds a test); `make nightly` runs the full suite, Python and Maven, for main
 - No Python test needs a network, a VM or a running service, so none carries a nightly label
 
@@ -67,18 +67,19 @@ docs/provision-usage.md.
 - `make addons CLUSTER=lab1 [CONFIG=lab1]` — re-run the install stage only,
   against an existing cluster's inventory. Use it to iterate on an ansible role
   without a full rebuild
-- `make lint` - `baseline lint .`: size check, secret scan, terraform fmt/validate,
-  ansible-lint, ruff (pinned, run through `uvx`), Checkstyle (pinned in
-  `bamboo-specs/pom.xml`, rules in `bamboo-specs/checkstyle.xml`), mvn test; pytest
-  (pinned with its Python, run through `uvx`) runs from `make quick`, `make unit`,
-  `make nightly` and `baseline tests`, so it needs no install of its own.
-  A code file over 1,000 lines fails unless `.baseline-long-files` lists it; a
+- `make lint` - size check, terraform fmt/validate, ansible-lint, ruff (pinned,
+  run through `uvx`, `ruff.toml` holds the oldest Python it may assume),
+  Checkstyle (pinned in `bamboo-specs/pom.xml`, rules in
+  `bamboo-specs/checkstyle.xml`), mvn test; every step runs even after one fails.
+  pytest (pinned with its Python, run through `uvx`) runs from `make quick`,
+  `make unit` and `make nightly`, so it needs no install of its own.
+  A code file over 1,000 lines fails unless `.long-files` lists it; a
   listed file may shrink but never grow
-  Lint findings that existed when baseline was added are listed in
-  `.baseline-lint-known`; only new ones fail
 - `make hooks-install` - one-time per clone: `git config core.hooksPath .githooks`,
-  so every push runs baseline's push hook (branch names, and a passed gate run
-  before origin)
+  so every push runs the push hook: origin only, branches named
+  `<type>/<topic>`, and `make lint unit` on a throwaway checkout of each pushed
+  commit. Deletions, `tmp/` branches and commits already on origin's default
+  branch run no checks
 - `make specs-publish` — publish every plan now. Needs `make ui` running and
   a Bamboo PAT in `~/.forgelab/bamboo_pat` (chmod 600); `FORGELAB_BAMBOO_PAT`
   overrides it for one run.
@@ -106,20 +107,12 @@ Full contract in `bamboo-specs/src/main/java/lab/README.md`; `.claude/rules/plan
   and the FORGE-SPECS plan polling `main` every 3 minutes. There is no list of
   spec classes anywhere — the publisher globs `lab/*/*Spec.java`, so adding a
   plan directory is the whole registration step
-- Push in two steps.
-  First run `baseline gate`.
-  Once that run passes, push the same commit with `git push origin <branch>`; the push hook
-  refuses `origin` unless the gate passed at that commit.
-  The gate runs `baseline lint .` and `baseline tests` on whichever computer
-  does the work, using pytest and ruff (`uvx`), terraform, ansible-lint and mvn/java (SETUP.md).
-  Run `/code-review` on every PR.
-<!-- baseline:start v3 - kept current by baseline -->
+- Run `/code-review` on every PR.
+
 ## Working rules
 - Find or create the issue first. Name the branch `<type>/<short-topic>`.
-- Run `baseline gate`, then `git push origin <branch>`.
+- Run `make lint unit`, then `git push origin <branch>`.
 - Secrets live in Infisical. Never commit one or put one on a command line.
 - No code file over 1,000 lines.
 - Keep the README and documents current in the same pull request.
 - Read VISION.md before judging what is worth building, once it exists.
-- Write and fix tests by the test rules in `~/.baseline/rules/test-rules.md`.
-<!-- baseline:end -->

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"))
 
-from forgelab import planvars, proc  # noqa: E402
+from forgelab import planvars, proc
 
 USAGE = "usage: validate_prov.py <cluster_name> [cluster_config]"
 

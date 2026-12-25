@@ -128,28 +128,28 @@ ansible-galaxy collection install --force -p ~/.ansible/collections \
 
 ```bash
 for bin in kubectl helm terraform ansible-playbook ansible-lint multipass java mvn \
-           uv jq xxd openssl curl python3 baseline; do
+           uv jq xxd openssl curl python3; do
   command -v "$bin" >/dev/null || echo "MISSING: $bin"
 done
 java -version   # expect 21.x
 make quick      # size limit + pytest + terraform fmt, seconds - must pass
-make lint       # baseline lint: size, secret scan, terraform, ansible-lint, ruff, checkstyle, mvn test - must pass
+make lint       # size, terraform, ansible-lint, ruff, checkstyle, mvn test - must pass
 ```
 
-`make lint` runs `baseline lint .`, so the `baseline` program must be installed (`baseline doctor`).
 `make lint` needs no cluster, so it is the first proof the clone works.
 Its ruff step runs a pinned ruff through `uvx`, which comes with `uv`, so ruff needs no install of its own.
 Its checkstyle step runs the Checkstyle version pinned in `bamboo-specs/pom.xml` through Maven, so it needs only `mvn` and Java.
-`make quick`, `make unit`, `make nightly` and `baseline tests` run a pinned pytest on Python 3.12 through `uvx` too, so pytest needs no install either.
+`make quick`, `make unit` and `make nightly` run a pinned pytest on Python 3.12 through `uvx` too, so pytest needs no install either.
 
 Then turn on the push hook, once per clone:
 
 ```bash
-make hooks-install    # every push now runs baseline's push hook in .githooks
+make hooks-install    # every push now runs the push hook in .githooks
 ```
 
-The hook refuses a branch not named `<type>/<topic>`, and a push to `origin` without a passed gate run at that commit.
-It also refuses every push to `main`: `main` moves only through merged pull requests.
+The hook refuses a push to any remote but `origin` and a branch not named `<type>/<topic>`, so `main` moves only through merged pull requests.
+It then runs `make lint unit` on each pushed commit and refuses the push if they fail.
+Deletions, `tmp/` branches and commits already on origin's default branch run no checks.
 
 ## 3. Start Rancher Desktop
 

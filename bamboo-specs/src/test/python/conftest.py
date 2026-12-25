@@ -17,11 +17,11 @@ for path in (
 ):
     sys.path.insert(0, str(path))
 
-import signal  # noqa: E402
+import signal
 
-import pytest  # noqa: E402
+import pytest
 
-UNIT_TIME_LIMIT_SECONDS = 5  # same number as unit_time_limit in .baseline/profile.json
+UNIT_TIME_LIMIT_SECONDS = 5
 
 
 @pytest.fixture(autouse=True)

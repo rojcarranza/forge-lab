@@ -1,5 +1,4 @@
 import pytest
-
 from forgelab import inventory
 from forgelab.multipass import Node
 from forgelab.proc import LabError

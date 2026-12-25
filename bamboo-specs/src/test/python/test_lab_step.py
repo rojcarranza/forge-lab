@@ -5,9 +5,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
-import pytest
-
 import lab_step
+import pytest
 
 FIXED = datetime(2026, 10, 11, 9, 30, 5)
 

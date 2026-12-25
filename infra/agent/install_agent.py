@@ -22,7 +22,7 @@ sys.path.insert(
     ),
 )
 
-from forgelab import proc  # noqa: E402
+from forgelab import proc
 
 BAMBOO_URL = os.environ.get("BAMBOO_URL", "http://localhost:8085")
 AGENT_HOME = Path(

@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"))
 
-from forgelab import credentials, inventory, paths, proc  # noqa: E402
+from forgelab import credentials, inventory, paths, proc
 
 ATTEMPTS = 30
 INTERVAL_SECONDS = 10
@@ -68,6 +68,7 @@ def _ssh(control_ip: str, command: str) -> subprocess.CompletedProcess:
         ["ssh", "-i", str(paths.SSH_KEY), *SSH_OPTS, f"ubuntu@{control_ip}", command],
         capture_output=True,
         text=True,
+        check=False,
     )
 
 

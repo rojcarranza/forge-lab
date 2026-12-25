@@ -14,8 +14,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"))
 
-from forgelab import (  # noqa: E402
-    credentials, inventory, paths, planvars, proc, reachability,
+from forgelab import (
+    credentials,
+    inventory,
+    paths,
+    planvars,
+    proc,
+    reachability,
 )
 
 USAGE = "usage: install.py <cluster_name> [cluster_config]"
