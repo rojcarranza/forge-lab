@@ -91,3 +91,20 @@ def test_tmp_branches_deletions_and_commits_on_main_run_no_checks(clone):
     assert push(clone, "origin", "fix/topic:tmp/probe").returncode == 0
     assert push(clone, "origin", ":tmp/probe").returncode == 0
     assert push(clone, "origin", "fix/topic").returncode != 0
+
+
+def test_the_checks_get_a_blocking_stderr_even_when_git_was_handed_a_non_blocking_one(clone):
+    # ssh, which git starts before the hook, leaves stderr non-blocking, and
+    # ansible-lint refuses to start on such a stream.
+    (clone / "Makefile").write_text(
+        "lint:\n\t@python3 -c 'import os, sys; sys.exit(not os.get_blocking(2))'\nunit:\n\t@true\n"
+    )
+    commit(clone, "ok")
+    reader, writer = os.pipe()
+    os.set_blocking(writer, False)
+    pushed = subprocess.run(
+        ["git", "-C", str(clone), "push", "-q", "origin", "fix/topic"], stderr=writer, check=False
+    )
+    os.close(writer)
+    with os.fdopen(reader) as stderr:
+        assert pushed.returncode == 0, stderr.read()

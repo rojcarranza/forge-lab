@@ -35,6 +35,8 @@ done
 # git exports GIT_DIR and friends to hooks; a test that runs git in its own folder must not inherit them.
 unset $(git rev-parse --local-env-vars)
 # The checks read a throwaway checkout of the pushed commit, so uncommitted edits can neither pass nor fail it.
+# ssh, which git starts before this hook, leaves stderr non-blocking, and ansible-lint refuses such a stream.
+python3 -c 'import os; os.set_blocking(1, True); os.set_blocking(2, True)'
 work=$(mktemp -d) || exit 1
 trap 'git worktree remove --force "$work/tree" >/dev/null 2>&1; rm -rf "$work"' EXIT
 trap 'exit 130' HUP INT TERM
