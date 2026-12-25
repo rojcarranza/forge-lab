@@ -240,7 +240,7 @@ BAMBOO_URL = "http://localhost:8085"
 USAGE = "usage: publish_specs.py [--skip-if-unreachable]"
 
 # The token env var doubles as the one-off override, so a run needs no file.
-TOKEN_ENV = "FORGELAB_BAMBOO_PAT"  # baseline:allow-secret - a name, not a value
+TOKEN_ENV = "FORGELAB_BAMBOO_PAT"
 
 
 def spec_classes(lab_dir: Path) -> list:

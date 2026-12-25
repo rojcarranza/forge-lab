@@ -1,8 +1,7 @@
 """The publisher's pure parts: discovery, token resolution, credentials."""
 
-import pytest
-
 import publish_specs
+import pytest
 from forgelab.proc import LabError
 
 

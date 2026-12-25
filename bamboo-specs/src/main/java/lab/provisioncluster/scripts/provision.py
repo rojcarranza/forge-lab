@@ -8,12 +8,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"))
 
-from forgelab import (  # noqa: E402
-    credentials, inventory, multipass, paths, planvars, proc, registry, sshconf,
+import install
+from forgelab import (
+    credentials,
+    inventory,
+    multipass,
+    paths,
+    planvars,
+    proc,
+    registry,
+    sshconf,
     terraform,
 )
-
-import install  # noqa: E402
 
 USAGE = "usage: provision.py <cluster_name> [cluster_config]"
 

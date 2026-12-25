@@ -1,4 +1,4 @@
-"""The gate's size check: no code file over 1,000 lines; listed long files may
+"""The size check of `make lint`: no code file over 1,000 lines; listed long files may
 shrink but never grow.
 
 Intent source: the owner's ask for a 1,000-line limit per code file in every
@@ -11,7 +11,6 @@ import subprocess
 import sys
 
 import pytest
-
 import size_check
 
 SCRIPT = size_check.__file__
@@ -30,7 +29,7 @@ def write_lines(path, count):
 
 def run_check(root):
     return subprocess.run(
-        [sys.executable, SCRIPT, str(root)], capture_output=True, text=True
+        [sys.executable, SCRIPT, str(root)], capture_output=True, text=True, check=False
     )
 
 
@@ -51,7 +50,7 @@ def test_a_code_file_may_have_1000_lines_but_not_1001(clone):
 
 
 def test_a_listed_file_may_shrink_but_never_grow(clone):
-    (clone / ".baseline-long-files").write_text("# header\nsrc/Big.java\t1010\n")
+    (clone / ".long-files").write_text("# header\nsrc/Big.java\t1010\n")
     big = clone / "src" / "Big.java"
 
     write_lines(big, 1010)
@@ -72,7 +71,7 @@ def test_a_listed_file_may_shrink_but_never_grow(clone):
 
 
 def test_a_listed_file_back_under_the_limit_is_flagged_for_removal(clone):
-    (clone / ".baseline-long-files").write_text("src/Big.java\t1010\n")
+    (clone / ".long-files").write_text("src/Big.java\t1010\n")
     write_lines(clone / "src" / "Big.java", 900)
     result = run_check(clone)
     assert result.returncode == 0

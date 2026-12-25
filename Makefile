@@ -4,7 +4,6 @@ LAB := bamboo-specs/src/main/java/lab
 # uvx fetches this pytest on first use, so no computer needs pytest installed.
 # --python pins the interpreter so every computer tests on the same one: 3.12,
 # Ubuntu 24.04's python3 (pytest 9 needs 3.10 or later).
-# .baseline/profile.json repeats this command in test_command, picker and unit_tests.
 PYTEST := uvx --python 3.12 pytest@9.2.0
 CLUSTER ?=
 TYPE ?=
@@ -127,9 +126,9 @@ specs-publish: ## Publish all Bamboo Specs plans to the server
 	$(LAB)/specspublish/scripts/publish_specs.py
 
 .PHONY: hooks-install
-hooks-install: ## One-time per clone: every push runs baseline's push hook (.githooks)
+hooks-install: ## One-time per clone: every push runs the push hook (.githooks)
 	git config core.hooksPath .githooks
-	@echo "core.hooksPath=.githooks - every push now runs baseline's push hook"
+	@echo "core.hooksPath=.githooks - every push now runs the push hook"
 
 .PHONY: provision
 provision: ## Provision cluster: make provision CLUSTER=lab1 [CONFIG=lab1]
@@ -147,8 +146,8 @@ deprovision: ## Tear down cluster: make deprovision CLUSTER=lab1
 	$(LAB)/deprovisioncluster/scripts/deprovision.py $(CLUSTER)
 
 .PHONY: quick
-quick: ## Before every push (seconds): size limit, Python tests, terraform format
-	baseline size .
+quick: ## While working (seconds): size limit, Python tests, terraform format
+	infra/scripts/size_check.py
 	$(PYTEST) -q bamboo-specs/src/test/python
 	terraform -chdir=$(LAB)/shared/terraform fmt -check -recursive
 
@@ -161,6 +160,33 @@ nightly: ## Full suite for main, run nightly: Python tests + Maven spec tests
 	$(PYTEST) -q bamboo-specs/src/test/python
 	mvn -f bamboo-specs/pom.xml -q test
 
-.PHONY: lint
-lint: ## Every lint step in .baseline/profile.json, all failures listed
-	baseline lint .
+TF := terraform -chdir=$(LAB)/shared/terraform
+LINT_STEPS := lint-size lint-terraform-fmt lint-terraform-validate lint-ansible lint-ruff \
+  lint-checkstyle lint-java-specs
+
+.PHONY: lint $(LINT_STEPS)
+# -k runs every step after one fails, so a single run lists all of them.
+lint: ## Size check and every lint step, all failures listed
+	@$(MAKE) --no-print-directory -k $(LINT_STEPS)
+
+lint-size:
+	infra/scripts/size_check.py
+
+lint-terraform-fmt:
+	$(TF) fmt -check -recursive
+
+lint-terraform-validate:
+	$(TF) init -backend=false -input=false >/dev/null
+	$(TF) validate
+
+lint-ansible:
+	cd $(LAB)/shared/ansible && ansible-lint
+
+lint-ruff:
+	uvx ruff@0.17.6 check --output-format concise .
+
+lint-checkstyle:
+	mvn -f bamboo-specs/pom.xml -B -ntp checkstyle:check
+
+lint-java-specs:
+	mvn -f bamboo-specs/pom.xml -q test

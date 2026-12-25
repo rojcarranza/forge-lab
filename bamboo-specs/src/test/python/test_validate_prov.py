@@ -1,7 +1,6 @@
 """The PROV plan's Validate stage: what it reports and what it rejects."""
 
 import pytest
-
 import validate_prov as validate
 from forgelab import clusterconfig
 from forgelab.proc import LabError

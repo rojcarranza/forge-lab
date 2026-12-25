@@ -24,9 +24,9 @@ sys.path.insert(
 )
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent"))
 
-import install_agent  # noqa: E402
-import run_agent  # noqa: E402
-from forgelab import proc  # noqa: E402
+import install_agent
+import run_agent
+from forgelab import proc
 
 NAMESPACE = os.environ.get("BAMBOO_NAMESPACE", "ci")
 POD = os.environ.get("BAMBOO_POD", "bamboo-0")

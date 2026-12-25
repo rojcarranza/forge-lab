@@ -3,9 +3,8 @@
 import json
 from pathlib import Path
 
-import pytest
-
 import provision
+import pytest
 from forgelab import inventory
 from forgelab.multipass import Node
 from forgelab.proc import LabError

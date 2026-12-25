@@ -2,9 +2,8 @@ import json
 import stat
 from pathlib import Path
 
-import pytest
-
 import install
+import pytest
 from forgelab.proc import LabError
 
 CONFIG = """

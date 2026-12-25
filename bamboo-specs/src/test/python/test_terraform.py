@@ -7,7 +7,6 @@ surviving, the retry-once behaviour, and select-or-create for workspaces.
 import subprocess
 
 import pytest
-
 from forgelab import terraform
 
 

@@ -110,4 +110,4 @@ plan → plan.
   `site.yml`'s last play writes the collected list to `component_report`, and
   `provision.py` renders it into the cluster's info file. That is the only way
   a component reaches `cluster_registered/`; no Python knows the list.
-- Tests live in `src/test/python/`, run by `make quick`, `make unit` and the gate's `baseline tests`.
+- Tests live in `src/test/python/`, run by `make quick`, `make unit` and the push hook.

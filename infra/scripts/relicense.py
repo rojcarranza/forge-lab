@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from get_license import LicenseError, fetch_license_key  # noqa: E402
+from get_license import LicenseError, fetch_license_key
 
 # Bamboo 12 dropped the "!doDefault" alias — that URL now 404s on the Struts
 # unknown-handler; the plain action is the license admin page.

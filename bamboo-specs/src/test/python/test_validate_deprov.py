@@ -1,7 +1,6 @@
 """The DEPROV plan's Validate stage: cluster_name and nothing else."""
 
 import pytest
-
 import validate_deprov
 from forgelab.proc import LabError
 

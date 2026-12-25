@@ -1,6 +1,5 @@
-import pytest
-
 import get_license
+import pytest
 
 LABEL = "10 user Bamboo Data Center license, expires in 24 hours"
 

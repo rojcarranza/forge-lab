@@ -1,7 +1,6 @@
 """The strict YAML subset: what it accepts, and what it refuses by name."""
 
 import pytest
-
 from forgelab import clusterconfig
 from forgelab.proc import LabError
 

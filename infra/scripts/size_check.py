@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
 """The 1,000-line size check `make lint` runs: no code file over the limit.
 
-Files already over it are listed in `.baseline-long-files` (path, tab, line
-count) and may shrink but never grow. Exit 1 names each new or grown file.
-
-A copy of `baseline size` from the baseline program (baselinelib/size.py and
-the code-file rules of baselinelib/project.py), kept here because the gate
-runs on computers where that program is not installed. Keep its limit, its
-code-file definition and its messages in step with that source.
+Files already over it are listed in `.long-files` (path, tab, line count) and
+may shrink but never grow. Exit 1 names each new or grown file.
 
 Usage: size_check.py [clone]   (default: the clone this script lives in)
 """
@@ -20,10 +15,10 @@ sys.path.insert(
     0, str(REPO_ROOT / "bamboo-specs" / "src" / "main" / "java" / "lab" / "shared" / "python")
 )
 
-from forgelab import proc  # noqa: E402
+from forgelab import proc
 
 SIZE_LIMIT = 1000
-LIST_FILE = ".baseline-long-files"
+LIST_FILE = ".long-files"
 
 CODE_EXTENSIONS = {
     ".swift", ".go", ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".sh", ".bash", ".nix",
@@ -47,7 +42,7 @@ def code_files(root: Path) -> list[str]:
     out = proc.run_out(
         "git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
     )
-    names = sorted(set(n for n in out.split("\0") if n))
+    names = sorted({n for n in out.split("\0") if n})
     return [n for n in names if (root / n).is_file() and is_code(n)]
 
 
@@ -71,16 +66,16 @@ def judge(over: dict[str, int], listed: dict[str, int]) -> tuple[list[str], list
     problems, notes = [], []
     for rel, count in sorted(over.items()):
         if rel not in listed:
-            problems.append("%s has %d lines and is not on the list" % (rel, count))
+            problems.append(f"{rel} has {count} lines and is not on the list")
         elif count > listed[rel]:
-            problems.append("%s grew from %d to %d lines" % (rel, listed[rel], count))
+            problems.append(f"{rel} grew from {listed[rel]} to {count} lines")
         elif count < listed[rel]:
             notes.append(
-                "%s shrank from %d to %d lines; update the list" % (rel, listed[rel], count)
+                f"{rel} shrank from {listed[rel]} to {count} lines; update the list"
             )
     for rel in sorted(listed):
         if rel not in over:
-            notes.append("%s is under the limit or gone; remove it from the list" % rel)
+            notes.append(f"{rel} is under the limit or gone; remove it from the list")
     return problems, notes
 
 
@@ -109,7 +104,7 @@ def main(argv):
         print("fail: " + line)
     for line in notes:
         print("note: " + line)
-    print("size: %d files over %d lines, %d problems" % (len(over), SIZE_LIMIT, len(problems)))
+    print(f"size: {len(over)} files over {SIZE_LIMIT} lines, {len(problems)} problems")
     if problems:
         # stderr is unbuffered: flush first so a shared log keeps the fail lines above ERROR.
         sys.stdout.flush()
