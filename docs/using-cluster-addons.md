@@ -530,6 +530,9 @@ a build log), the Ansible failure output that would normally tell you
 "authentication failed" is suppressed. You just see a generic task failure
 with no explanation.
 
+A save that fails, as on a full disk, does not cause this: the install stops
+and the file keeps the passwords it had. Free some space and run it again.
+
 If you hit this, the fix is to stop treating the credentials file as
 recoverable and just rebuild Keycloak's install from nothing:
 

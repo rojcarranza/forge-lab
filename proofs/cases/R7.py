@@ -1,14 +1,16 @@
 """Run the installs of each case read from stdin with the shipped code and print what each did.
 
-Only the edges are stand-ins: the ansible-playbook program, the ssh probe, and every folder the lab
-writes to. R7.lean says how a line describes a case. Passwords are random, so one that was not there
+Only the edges are stand-ins: the ansible-playbook program, the ssh probe, every folder the lab
+writes to, and a file size limit for the disk that has no room. R7.lean says how a line describes a case. Passwords are random, so one that was not there
 before is printed as new and the number of the install that made it.
 """
 
 import contextlib
+import errno
 import json
 import os
 import re
+import resource
 import sys
 import tempfile
 from pathlib import Path
@@ -33,6 +35,20 @@ def config_with(technologies):
     return f"{head}\ntechnologies:\n{''.join(parts)}"
 
 
+def with_no_room(save):
+    """Cut the save off in the middle of the file, as a full disk does."""
+
+    def limited(*args):
+        soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (100, hard))
+        try:
+            return save(*args)
+        finally:
+            resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+
+    return limited
+
+
 def answer(line, home):
     import install
     from forgelab import credentials, paths, proc, reachability
@@ -53,6 +69,7 @@ def answer(line, home):
     )
 
     names = {}
+    save = credentials.write
     stored = credentials.path("lab1")
     stored.unlink(missing_ok=True)
     if has != "none":
@@ -69,7 +86,7 @@ def answer(line, home):
 
     said = []
     for number, text in enumerate(runs, 1):
-        technologies = text.lstrip("!").split("+")
+        technologies = text.lstrip("!~").split("+")
         (home / "lab1_cluster.yaml").write_text(config_with(technologies))
         second = "" if text.startswith("!") else "192.168.252.11"
         (home / "lab1.ini").write_text(
@@ -77,17 +94,22 @@ def answer(line, home):
             f"[compute]\nlab1-compute-1 ansible_host={second}\n"
         )
         given.clear()
+        credentials.write = with_no_room(save) if text.startswith("~") else save
         try:
             with contextlib.redirect_stdout(sys.stderr):
                 install.main(["lab1"])
         except proc.LabError as err:
             gives = "refused" if "no address for node(s)" in str(err) and not given else str(err)
+        except OSError as err:
+            full = err.errno == errno.EFBIG and not given
+            gives = "cannot save" if full else str(err)
         else:
             inputs = ("cluster_type", "addons", "component_report")
             passwords = {key: v for key, v in given[0].items() if key not in inputs}
             gives = f"gives {say(passwords, number)}"
         # Read as the guides tell a person to, not with the code under check.
         keeps = dict(STORED.findall(stored.read_text())) if stored.exists() else {}
+        credentials.write = save
         said.append(f"{gives}; keeps {say(keeps, number)}")
     return " | ".join(said)
 
