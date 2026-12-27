@@ -5,6 +5,10 @@ agent running on a Mac, driving pipelines that provision, install, and
 deprovision named multi-node VM clusters (Kubernetes or DC/OS) for deliberate
 DevOps practice.
 
+What it must always do, and what is not proved yet: [`VISION.md`](VISION.md).
+Every pull request runs `scripts/plan-first.sh` and `scripts/proofs.sh`: a change to code
+under an unproved rule waits for that rule's proof.
+
 Design source of truth: [`docs/superpowers/specs/2026-07-23-forge-lab-design.md`](docs/superpowers/specs/2026-07-23-forge-lab-design.md).
 
 First run on a new machine (macOS or Ubuntu): [`SETUP.md`](SETUP.md).
@@ -748,6 +752,8 @@ plan, holding its spec *and* every piece of code that plan executes.
 ```
 forge-lab/
 ├── README.md                       # this file
+├── VISION.md                       # done-when list, rules to prove, pieces
+├── scripts/                        # plan-first.sh, proofs.sh: the pull request check
 ├── AGENTS.md                       # repo conventions and command reference
 ├── Makefile                        # up / down / provision / deprovision / relicense / lint
 ├── bamboo-specs/                   # Java + Maven (Bamboo Specs plans-as-code)
