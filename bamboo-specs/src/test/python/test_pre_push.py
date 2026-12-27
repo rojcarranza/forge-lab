@@ -9,7 +9,6 @@ stands in for the project's `lint` and `unit` targets: both pass when the
 committed file `verdict` says ok.
 """
 
-import itertools
 import os
 import shutil
 import subprocess
@@ -111,7 +110,11 @@ def test_the_checks_get_a_blocking_stderr_even_when_git_was_handed_a_non_blockin
         assert pushed.returncode == 0, stderr.read()
 
 
-def test_every_push_of_one_or_two_refs_is_checked_or_skipped_as_its_refs_say(clone, tmp_path):
+# One test for each first ref: all 72 pushes in one test run past the unit time limit on a busy computer.
+@pytest.mark.parametrize("first", range(8))
+def test_every_push_of_one_or_two_refs_is_checked_or_skipped_as_its_refs_say(
+    clone, tmp_path, first
+):
     """Bounded check of one rule: a push is refused when any ref in it is badly
     named or its commit fails; every other commit is checked, unless its ref
     deletes, is a tmp/ branch, or its commit is already on origin/main."""
@@ -136,17 +139,17 @@ def test_every_push_of_one_or_two_refs_is_checked_or_skipped_as_its_refs_say(clo
         (good, "refs/heads/unnamed", False, False),
         (bad, "refs/tags/v1", False, False),
     ]
-    for size in (1, 2):
-        for refs in itertools.product(kinds, repeat=size):
-            log.write_text("")
-            lines = "".join(f"x {sha} {ref} {zero}\n" for sha, ref, _, _ in refs)
-            hook = subprocess.run(
-                [str(clone / ".githooks" / "pre-push"), "origin", "url"],
-                cwd=clone, input=lines, capture_output=True, text=True, check=False,
-            )
-            named = all(ok for _, _, ok, _ in refs)
-            due = [sha for sha, _, _, checked in refs if checked] if named else []
-            if bad in due:  # the first failing commit ends the run
-                due = due[: due.index(bad) + 1]
-            assert (hook.returncode == 0) == (named and bad not in due), lines
-            assert log.read_text().split() == due, lines
+    assert len(kinds) == 8, "parametrize first over every kind"
+    for refs in [(kinds[first],), *((kinds[first], second) for second in kinds)]:
+        log.write_text("")
+        lines = "".join(f"x {sha} {ref} {zero}\n" for sha, ref, _, _ in refs)
+        hook = subprocess.run(
+            [str(clone / ".githooks" / "pre-push"), "origin", "url"],
+            cwd=clone, input=lines, capture_output=True, text=True, check=False,
+        )
+        named = all(ok for _, _, ok, _ in refs)
+        due = [sha for sha, _, _, checked in refs if checked] if named else []
+        if bad in due:  # the first failing commit ends the run
+            due = due[: due.index(bad) + 1]
+        assert (hook.returncode == 0) == (named and bad not in due), lines
+        assert log.read_text().split() == due, lines
