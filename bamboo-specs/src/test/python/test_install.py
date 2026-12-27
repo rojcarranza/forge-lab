@@ -41,7 +41,13 @@ def lab(tmp_path, monkeypatch):
         "[management]\nlab1-management-1 ansible_host=1.2.3.4\n"
     )
 
+    (tmp_path / ".generated").mkdir()
+    (tmp_path / ".generated" / "lab1.tfvars.json").write_text(
+        json.dumps({"cluster_name": "lab1", "nodes": {"lab1-management-1": {}}})
+    )
+
     monkeypatch.setattr(install.paths, "INV_DIR", inv_dir)
+    monkeypatch.setattr(install.paths, "TF_DIR", tmp_path)
     monkeypatch.setattr(install.reachability, "port_open", lambda *a, **kw: True)
     monkeypatch.setattr(install.credentials.paths, "FORGELAB_HOME", tmp_path / "home")
     monkeypatch.setattr(
@@ -71,6 +77,39 @@ def test_extra_vars_merges_the_secrets_in():
 def test_run_refuses_a_cluster_with_no_inventory(lab):
     with pytest.raises(LabError, match="no inventory for nosuch"):
         install.run("nosuch", a_config())
+
+
+@pytest.mark.parametrize(
+    ("second_node", "refusal"),
+    [
+        pytest.param(
+            "lab1-compute-1 ansible_host=",
+            r"no address for node\(s\) \[lab1-compute-1\]",
+            id="no-address",
+        ),
+        pytest.param(
+            "lab1-compute-1 ansible_host=1.2.3.4",
+            r"duplicate node IP\(s\) \[1\.2\.3\.4\]",
+            id="shared-address",
+        ),
+        pytest.param("", r"does not list VM\(s\) \[lab1-compute-1\]", id="missing-vm"),
+    ],
+)
+def test_make_addons_installs_nothing_unless_every_vm_has_its_own_address(
+    lab, configs_dir, second_node, refusal
+):
+    """Issue #36: a refused provision leaves its inventory behind, and
+    `make addons` installed on it. No password may be minted for it either."""
+    (configs_dir / "lab1_cluster.yaml").write_text(CONFIG)
+    with (lab.inv_dir / "lab1.ini").open("a") as inv:
+        inv.write(f"\n[compute]\n{second_node}\n")
+    (lab.home / ".generated" / "lab1.tfvars.json").write_text(
+        json.dumps({"nodes": {"lab1-management-1": {}, "lab1-compute-1": {}}})
+    )
+    with pytest.raises(LabError, match=refusal):
+        install.main(["lab1"])
+    assert lab.recorded == []
+    assert not install.credentials.path("lab1").exists()
 
 
 def test_run_waits_for_ssh_before_it_starts_the_play(lab, monkeypatch):

@@ -2,8 +2,8 @@
 R8: Provisioning installs nothing when two nodes share an address or a node has none.
 
 The words come from VISION.md and docs/provisioning-without-bamboo.md. The code this describes is
-`inventory.py`, `multipass.lan_ip` and the order of stages in `provision.py`; proofs/cases/R8.sh
-runs that code on the cases in R8.txt.
+`inventory.py`, `multipass.lan_ip` and the order of stages in `provision.py`. `install.py` alone,
+which is `make addons`, keeps the rule too. proofs/cases/R8.sh runs both on the cases in R8.txt.
 -/
 
 /-- A VM of the cluster, with every address the backend reports for it, in its order. -/

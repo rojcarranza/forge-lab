@@ -174,7 +174,9 @@ Override it for one run with `FORGELAB_REGISTRY_DIR=/path make provision ...`.
 
 `make addons CLUSTER=lab1` re-runs the install stage against the existing
 inventory: same ssh wait, same credentials, same `site.yml`, same technology
-list from the config. It touches neither Terraform nor the VMs, which makes it
+list from the config. The inventory gets the same check as in stage 3, so
+nothing is installed if a VM is missing from the inventory, a node has no
+address or two nodes share one, and no password is made. It touches neither Terraform nor the VMs, which makes it
 the fast loop while editing a role. Roles are written to be idempotent, so
 re-running is safe.
 

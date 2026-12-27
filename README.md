@@ -700,9 +700,9 @@ Multipass gave the whole batch the *same MAC address*, so DHCP issued them a
 single lease (`ps -Ao command | grep -o 'mac=[0-9a-f:]*'` shows the duplicate).
 This is a multipassd race on concurrent launches, which is why
 `tf_apply_retry` runs `terraform apply -parallelism=1` — never remove that
-flag. `provision.py` fails fast on duplicate or missing IPs, and on a missing VM, instead of handing the
-broken inventory to Ansible. Recovery: `make deprovision CLUSTER=<name>` and
-re-run.
+flag. `provision.py` and `make addons` fail fast on duplicate or missing IPs, and
+on a missing VM, instead of handing the broken inventory to Ansible. Recovery:
+`make deprovision CLUSTER=<name>` and re-run.
 
 **Partial provision failure**
 There is no automatic rollback. Run `make deprovision CLUSTER=<name>` — it's

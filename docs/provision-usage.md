@@ -68,7 +68,8 @@ make addons CLUSTER=lab1                    # re-run the install stage only
 `make addons` re-applies `site.yml` against the existing inventory, using the
 same cluster's config to decide which technologies' roles to run. It touches
 neither Terraform nor the VMs, which makes it the fast loop for iterating on
-an Ansible role.
+an Ansible role. It installs nothing if a VM is missing from that inventory, a
+node has no address or two nodes share one.
 
 These targets run the same entrypoint scripts the plans do, so nothing about
 them needs Bamboo to be up. For the standalone lifecycle on its own — host
