@@ -179,6 +179,32 @@ def test_the_config_variable_selects_a_different_file(lab):
     assert (lab.tf_dir / ".generated" / "lab1.tfvars.json").is_file()
 
 
+# --- node addresses -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "reported",
+    [
+        pytest.param([], id="no-lease"),
+        pytest.param(["10.244.1.1"], id="only-a-pod-address"),
+    ],
+)
+def test_installs_nothing_when_one_node_has_no_address(lab, monkeypatch, reported):
+    """VISION.md rule R8, for the one stuck VM among healthy ones."""
+    list_vms = provision.multipass.list_vms
+
+    def one_vm_stuck(prefix=""):
+        return [
+            node._replace(ips=reported) if node.name == "lab1-hdfs-datanode-2" else node
+            for node in list_vms(prefix)
+        ]
+
+    monkeypatch.setattr(provision.multipass, "list_vms", one_vm_stuck)
+    with pytest.raises(LabError, match=r"no address for node\(s\) \[lab1-hdfs-datanode-2\]"):
+        provision.main(["lab1"])
+    assert [c[0] for c in lab.calls] == ["tf-init", "tf-workspace", "tf-apply"]
+
+
 # --- the generated tfvars -------------------------------------------------
 
 
