@@ -12,6 +12,7 @@ committed file `verdict` says ok.
 import os
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from conftest import REPO_ROOT
@@ -31,21 +32,30 @@ def commit(root, verdict):
     git(root, "commit", "-qm", verdict)
 
 
-@pytest.fixture
-def clone(tmp_path, monkeypatch):
-    """A clone with the hook on, whose origin/main already holds a failing commit."""
-    for name in list(os.environ):
-        if name.startswith("GIT_"):
-            monkeypatch.delenv(name)
-    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
-    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    for role in ("AUTHOR", "COMMITTER"):
-        monkeypatch.setenv(f"GIT_{role}_NAME", "Test")
-        monkeypatch.setenv(f"GIT_{role}_EMAIL", "test@example.invalid")
-    origin, root = tmp_path / "origin.git", tmp_path / "clone"
-    git(tmp_path, "init", "-q", "--bare", str(origin))
-    git(tmp_path, "init", "-q", "-b", "main", str(root))
-    git(root, "remote", "add", "origin", str(origin))
+@pytest.fixture(scope="module", autouse=True)
+def _git_reads_no_settings_of_the_computer():
+    with pytest.MonkeyPatch.context() as patch:
+        for name in list(os.environ):
+            if name.startswith("GIT_"):
+                patch.delenv(name)
+        patch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+        patch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+        for role in ("AUTHOR", "COMMITTER"):
+            patch.setenv(f"GIT_{role}_NAME", "Test")
+            patch.setenv(f"GIT_{role}_EMAIL", "test@example.invalid")
+        yield
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    """The folder every test copies its clone and origin from, since building them starts
+    a dozen programs. The clone names its origin by a relative path, so that a copy
+    pushes to the origin beside it."""
+    folder = tmp_path_factory.mktemp("built")
+    root = folder / "clone"
+    git(folder, "init", "-q", "--bare", "origin.git")
+    git(folder, "init", "-q", "-b", "main", "clone")
+    git(root, "remote", "add", "origin", "../origin.git")
     (root / "Makefile").write_text(MAKEFILE)
     commit(root, "broken-on-main")
     git(root, "push", "-q", "origin", "main")
@@ -53,7 +63,14 @@ def clone(tmp_path, monkeypatch):
     shutil.copy(REPO_ROOT / ".githooks" / "pre-push", root / ".githooks" / "pre-push")
     git(root, "config", "core.hooksPath", ".githooks")
     git(root, "switch", "-qc", "fix/topic")
-    return root
+    return folder
+
+
+@pytest.fixture
+def clone(built, tmp_path):
+    """A clone with the hook on, whose origin/main already holds a failing commit."""
+    shutil.copytree(built, tmp_path, dirs_exist_ok=True)
+    return tmp_path / "clone"
 
 
 def push(root, *args):
@@ -110,46 +127,57 @@ def test_the_checks_get_a_blocking_stderr_even_when_git_was_handed_a_non_blockin
         assert pushed.returncode == 0, stderr.read()
 
 
-# One test for each first ref: all 72 pushes in one test run past the unit time limit on a busy computer.
-@pytest.mark.parametrize("first", range(8))
+# (pushed commit, remote ref, name accepted, checks run)
+KINDS = [
+    ("none", "refs/heads/fix/gone", True, False),
+    ("none", "refs/heads/unnamed", True, False),
+    ("bad", "refs/heads/tmp/probe", True, False),
+    ("on_main", "refs/heads/fix/old", True, False),
+    ("good", "refs/heads/fix/good", True, True),
+    ("bad", "refs/heads/inf/bad", True, True),
+    ("good", "refs/heads/unnamed", False, False),
+    ("bad", "refs/tags/v1", False, False),
+]
+
+
+@pytest.mark.parametrize("first", KINDS, ids=lambda kind: f"{kind[0]}-{kind[1]}")
 def test_every_push_of_one_or_two_refs_is_checked_or_skipped_as_its_refs_say(
     clone, tmp_path, first
 ):
     """Bounded check of one rule: a push is refused when any ref in it is badly
     named or its commit fails; every other commit is checked, unless its ref
     deletes, is a tmp/ branch, or its commit is already on origin/main."""
-    log = tmp_path / "checked"
     (clone / "Makefile").write_text(
-        f"lint:\n\t@git rev-parse HEAD >> {log}\n\t@grep -qx ok verdict\nunit:\n\t@true\n"
+        'lint:\n\t@git rev-parse HEAD >> "$$CHECKED"\n\t@grep -qx ok verdict\nunit:\n\t@true\n'
     )
-    on_main = git(clone, "rev-parse", "origin/main").stdout.strip()
     commit(clone, "ok")
-    good = git(clone, "rev-parse", "HEAD").stdout.strip()
     commit(clone, "bad")
-    bad = git(clone, "rev-parse", "HEAD").stdout.strip()
+    on_main, good, bad = git(clone, "rev-parse", "origin/main", "HEAD~1", "HEAD").stdout.split()
     zero = "0" * 40
-    # (pushed commit, remote ref, name accepted, checks run)
-    kinds = [
-        (zero, "refs/heads/fix/gone", True, False),
-        (zero, "refs/heads/unnamed", True, False),
-        (bad, "refs/heads/tmp/probe", True, False),
-        (on_main, "refs/heads/fix/old", True, False),
-        (good, "refs/heads/fix/good", True, True),
-        (bad, "refs/heads/inf/bad", True, True),
-        (good, "refs/heads/unnamed", False, False),
-        (bad, "refs/tags/v1", False, False),
-    ]
-    assert len(kinds) == 8, "parametrize first over every kind"
-    for refs in [(kinds[first],), *((kinds[first], second) for second in kinds)]:
+    shas = {"none": zero, "on_main": on_main, "good": good, "bad": bad}
+
+    def run_hook(number, refs):
+        copy, log = tmp_path / f"copy{number}", tmp_path / f"checked{number}"
+        shutil.copytree(clone, copy)
         log.write_text("")
-        lines = "".join(f"x {sha} {ref} {zero}\n" for sha, ref, _, _ in refs)
+        lines = "".join(f"x {shas[pushed]} {ref} {zero}\n" for pushed, ref, _, _ in refs)
         hook = subprocess.run(
-            [str(clone / ".githooks" / "pre-push"), "origin", "url"],
-            cwd=clone, input=lines, capture_output=True, text=True, check=False,
+            [str(copy / ".githooks" / "pre-push"), "origin", "url"],
+            cwd=copy, input=lines, capture_output=True, text=True, check=False,
+            env={**os.environ, "CHECKED": str(log)},
         )
+        return refs, lines, hook.returncode, log.read_text().split()
+
+    pushes = [(first,), *((first, second) for second in KINDS)]
+    # On a busy computer each program waits its turn for a processor, so pushes run one
+    # after another outlast conftest's time limit. Each gets its own copy because git
+    # does not support adding and removing worktrees of one clone at the same moment.
+    with ThreadPoolExecutor(len(pushes)) as pool:
+        results = list(pool.map(run_hook, range(len(pushes)), pushes))
+    for refs, lines, returncode, checked_commits in results:
         named = all(ok for _, _, ok, _ in refs)
-        due = [sha for sha, _, _, checked in refs if checked] if named else []
+        due = [shas[pushed] for pushed, _, _, checked in refs if checked] if named else []
         if bad in due:  # the first failing commit ends the run
             due = due[: due.index(bad) + 1]
-        assert (hook.returncode == 0) == (named and bad not in due), lines
-        assert log.read_text().split() == due, lines
+        assert (returncode == 0) == (named and bad not in due), lines
+        assert checked_commits == due, lines
