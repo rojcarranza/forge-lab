@@ -1,0 +1,6 @@
+name = "proofs"
+defaultTargets = ["Rules"]
+
+[[lean_lib]]
+name = "Rules"
+globs = ["Rules.+"]

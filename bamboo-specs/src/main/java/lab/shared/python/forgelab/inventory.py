@@ -13,7 +13,7 @@ from . import multipass
 from .clusterconfig import CONTROL_ROLE
 from .proc import die
 
-_HOST_RE = re.compile(r"^(\S+)\s+ansible_host=(\S+)")
+_HOST_RE = re.compile(r"^(\S+)\s+ansible_host=(\S*)")
 _NUM_RE = re.compile(r"(\d+)")
 
 # The ansible group the k8s and dcos roles take their control node from. A
@@ -66,14 +66,21 @@ def render(cluster: str, groups, children) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _host_lines(text: str) -> list:
+    """[(name, ip)] for every host line, with "" for a host that has no address."""
+    matches = (_HOST_RE.match(line) for line in text.splitlines())
+    return [match.groups() for match in matches if match]
+
+
 def parse_hosts(text: str) -> list:
-    """[(name, ip)] for every host line, in file order, across all groups."""
-    hosts = []
-    for line in text.splitlines():
-        match = _HOST_RE.match(line)
-        if match:
-            hosts.append((match.group(1), match.group(2)))
-    return hosts
+    """[(name, ip)] for every host that has an address, in file order, across all
+    groups. find_missing_ips names the others."""
+    return [(name, ip) for name, ip in _host_lines(text) if ip]
+
+
+def find_missing_ips(text: str) -> list:
+    """The name of every host without an address, in file order."""
+    return [name for name, ip in _host_lines(text) if not ip]
 
 
 def find_duplicate_ips(text: str) -> list:
@@ -106,18 +113,28 @@ def control_ip(text: str) -> str:
 
 
 def assert_unique_ips(path):
-    """Fail loudly if the backend handed out duplicate or no IPs.
+    """Fail loudly if any node has no IP or two nodes share one (rule R8, proved
+    in proofs/Rules/R8.lean).
 
     Concurrent `multipass launch` calls race in multipassd's MAC allocation and
     every VM of the batch can come up with the SAME MAC, so DHCP hands them all
     one lease (see terraform.apply_retry's -parallelism=1). Without this check
     the bad state only surfaces later as an opaque ansible "No route to host"
     against a node that looks fine in `multipass list`.
+
+    A VM that never got a lease is the quieter case: parse_hosts leaves it out,
+    so nothing downstream waits for it or probes it by address.
     """
     path = Path(path)
     text = path.read_text()
+    missing = find_missing_ips(text)
+    if missing:
+        die(
+            f"no address for node(s) [{' '.join(missing)}] in {path} — multipass "
+            "reported none the host can reach; deprovision and re-run"
+        )
     if not parse_hosts(text):
-        die(f"inventory {path} has no hosts (multipass reported no IPs)")
+        die(f"inventory {path} has no hosts (multipass listed no VMs)")
     dupes = find_duplicate_ips(text)
     if dupes:
         die(
