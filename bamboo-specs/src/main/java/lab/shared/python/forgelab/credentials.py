@@ -57,18 +57,37 @@ def render(cluster: str, values: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _unsaved(cluster: str) -> Path:
+    # One fixed name, so what a killed install leaves is reused by the next save
+    # and deleted by remove(), rather than piling up copies of the passwords.
+    return paths.FORGELAB_HOME / f"{cluster}-credentials.yml.new"
+
+
 def write(cluster: str, values: dict) -> Path:
-    """Write the credentials file, owner-readable only. Returns its path."""
+    """Replace the credentials file, owner-readable only. Returns its path.
+
+    Raises OSError when the file cannot be saved in full, and leaves the saved
+    one as it was: a service that baked its password in at first start cannot be
+    given a new one, so losing this file locks the lab out of it.
+    """
     paths.FORGELAB_HOME.mkdir(parents=True, exist_ok=True)
     creds = path(cluster)
+    unsaved = _unsaved(cluster)
     # Open with the mode already restricted rather than write_text() + chmod():
     # the latter leaves a world-readable window between creation and chmod on
-    # the one file holding every lab secret. O_TRUNC (not O_EXCL) because this
-    # must still overwrite an existing file.
-    handle = os.open(creds, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(handle, "w") as out:
-        out.write(render(cluster, values))
-    print(f"==> credentials: {creds}")
+    # the one file holding every lab secret.
+    handle = os.open(unsaved, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(handle, "w") as out:
+            out.write(render(cluster, values))
+            out.flush()
+            # Before the rename: a power cut could otherwise keep the new name
+            # and lose the text.
+            os.fsync(out.fileno())
+        os.replace(unsaved, creds)
+    except BaseException:
+        unsaved.unlink(missing_ok=True)
+        raise
     return creds
 
 
@@ -89,8 +108,11 @@ def ensure(cluster: str, addons) -> dict:
         if key not in existing
     }
     merged = {**existing, **missing}
-    if merged:
+    # Nothing new means nothing to save, so a full disk does not stop this install.
+    if missing:
         write(cluster, merged)
+    if merged:
+        print(f"==> credentials: {path(cluster)}")
     return merged
 
 
@@ -114,3 +136,4 @@ def read(cluster: str) -> dict:
 
 def remove(cluster: str):
     path(cluster).unlink(missing_ok=True)
+    _unsaved(cluster).unlink(missing_ok=True)

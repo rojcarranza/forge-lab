@@ -1,3 +1,4 @@
+import resource
 import stat
 
 import pytest
@@ -86,6 +87,14 @@ def test_remove_deletes_the_file(home):
     assert not credentials.path("lab1").exists()
 
 
+def test_remove_deletes_what_a_killed_save_left_behind(home):
+    """Issue #42: that leftover holds the passwords too."""
+    credentials.write("lab1", {"keycloak_admin_password": "hunter22"})
+    credentials.path("lab1").rename(home / "lab1-credentials.yml.new")
+    credentials.remove("lab1")
+    assert list(home.iterdir()) == []
+
+
 def test_remove_is_quiet_when_there_is_no_file(home):
     credentials.remove("nosuch")
 
@@ -94,7 +103,7 @@ def test_registry_records_the_pointer_not_the_secret(home, monkeypatch):
     monkeypatch.setattr(registry.paths, "SSH_KEY", home / "id_ed25519")
     text = registry.render(
         "lab1", "k8s", "2026-08-03T10:00:00Z", [], [],
-        credentials=home / "lab1-credentials.yml",
+        credentials=credentials.write("lab1", {"keycloak_admin_password": "hunter22"}),
     )
     assert "lab1-credentials.yml" in text
     assert "hunter22" not in text
@@ -145,3 +154,28 @@ def test_ensure_writes_the_file_owner_only(home):
 def test_ensure_creates_no_file_when_there_is_nothing_to_store(home):
     credentials.ensure("lab1", ["hdfs"])
     assert not credentials.path("lab1").exists()
+
+
+def test_a_save_that_fails_part_way_keeps_the_saved_passwords(home):
+    """Issue #42: the file was emptied before it was written, so a full disk lost
+    every password and the next install minted new ones."""
+    first = credentials.ensure("lab1", ["keycloak"])
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    # Room for the comment lines and part of the passwords, as on a full disk.
+    resource.setrlimit(resource.RLIMIT_FSIZE, (200, hard))
+    try:
+        with pytest.raises(OSError, match="File too large"):
+            credentials.ensure("lab1", ["keycloak", "splunk"])
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    assert credentials.read("lab1") == first
+    assert list(home.iterdir()) == [credentials.path("lab1")]
+
+
+def test_ensure_does_not_write_the_file_when_it_has_no_new_password(home):
+    """Issue #42: each install rewrote it, so one with nothing to save could lose it."""
+    credentials.ensure("lab1", ["keycloak"])
+    before = credentials.path("lab1").stat()
+    credentials.ensure("lab1", ["keycloak"])
+    after = credentials.path("lab1").stat()
+    assert (after.st_ino, after.st_mtime_ns) == (before.st_ino, before.st_mtime_ns)
