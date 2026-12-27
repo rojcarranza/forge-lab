@@ -338,8 +338,8 @@ Bamboo `ProvisionClusterPlan`, since both call the same
    `apply -var-file=<generated .tfvars.json> -input=false` (serially — see the
    Multipass MAC note under Troubleshooting); renders
    `lab/shared/ansible/inventory/<name>.ini` from the Terraform output,
-   refusing to continue if a node came back with no IP or two came back with
-   the same one. Also writes
+   refusing to continue if a VM the config asks for is not in `multipass list`,
+   a node came back with no IP or two came back with the same one. Also writes
    `~/.forgelab/ssh_config.d/<name>.conf` so `ssh <name>-management-1` and
    `ssh <node-ip>` log in as `ubuntu` with `~/.forgelab/id_ed25519` — no flags
    needed. The first provision prepends a single
@@ -700,7 +700,7 @@ Multipass gave the whole batch the *same MAC address*, so DHCP issued them a
 single lease (`ps -Ao command | grep -o 'mac=[0-9a-f:]*'` shows the duplicate).
 This is a multipassd race on concurrent launches, which is why
 `tf_apply_retry` runs `terraform apply -parallelism=1` — never remove that
-flag. `provision.py` fails fast on duplicate or missing IPs instead of handing the
+flag. `provision.py` fails fast on duplicate or missing IPs, and on a missing VM, instead of handing the
 broken inventory to Ansible. Recovery: `make deprovision CLUSTER=<name>` and
 re-run.
 

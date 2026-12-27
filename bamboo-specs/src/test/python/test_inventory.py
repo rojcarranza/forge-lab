@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from forgelab import inventory
 from forgelab.multipass import Node
@@ -173,7 +175,28 @@ def test_control_ip_does_not_leak_a_compute_host():
     assert inventory.control_ip(text) == ""
 
 
-def test_assert_unique_ips_passes_on_a_healthy_inventory(tmp_path):
+@pytest.fixture
+def asked(tmp_path, monkeypatch):
+    """Records the VMs lab1's config asked Terraform for, as provision.py does."""
+    generated = tmp_path / "terraform" / ".generated"
+    generated.mkdir(parents=True)
+    monkeypatch.setattr(inventory.paths, "TF_DIR", tmp_path / "terraform")
+
+    def write(*names):
+        nodes = {name: {"cpus": 2, "memory": "4G", "disk": "20G"} for name in names}
+        (generated / "lab1.tfvars.json").write_text(
+            json.dumps({"cluster_name": "lab1", "nodes": nodes})
+        )
+
+    return write
+
+
+def test_assert_unique_ips_passes_on_a_healthy_inventory(tmp_path, asked):
+    asked(
+        "lab1-management-1", "lab1-compute-1", "lab1-compute-2",
+        "lab1-hdfs-namenode-1", "lab1-hdfs-datanode-1", "lab1-hdfs-datanode-2",
+        "lab1-opensearch-master-1",
+    )
     inv = tmp_path / "lab1.ini"
     inv.write_text(inventory.render("lab1", loaded(), CHILDREN))
     inventory.assert_unique_ips(inv)
@@ -186,9 +209,13 @@ def test_assert_unique_ips_rejects_an_empty_inventory(tmp_path):
         inventory.assert_unique_ips(inv)
 
 
-def test_assert_unique_ips_rejects_duplicates(tmp_path):
+def test_assert_unique_ips_rejects_duplicates(tmp_path, asked):
+    asked("lab1-management-1", "lab1-management-2")
     inv = tmp_path / "lab1.ini"
-    inv.write_text("[management]\na ansible_host=1.2.3.4\nb ansible_host=1.2.3.4\n")
+    inv.write_text(
+        "[management]\nlab1-management-1 ansible_host=1.2.3.4\n"
+        "lab1-management-2 ansible_host=1.2.3.4\n"
+    )
     with pytest.raises(LabError, match=r"duplicate node IP\(s\) \[1.2.3.4\]"):
         inventory.assert_unique_ips(inv)
 

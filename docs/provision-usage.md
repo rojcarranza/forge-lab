@@ -84,7 +84,8 @@ exist, so deprovision before re-running the same name.
 A technology's `enabled` flag gates its Ansible role *and* is the only thing
 that puts its nodes in the Terraform `nodes` map, so sizing and enablement
 cannot disagree: disabling `hdfs` doesn't build empty HDFS nodes, it builds
-none.
+none. If `multipass list` shows fewer VMs than the config asks for after the
+build, provisioning names the missing ones and stops before it installs anything.
 
 | Technology | VM roles | Count |
 | --- | --- | --- |
