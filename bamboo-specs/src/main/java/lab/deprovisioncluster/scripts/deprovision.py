@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "python"
 from forgelab import (
     credentials,
     multipass,
+    ownership,
     paths,
     planvars,
     proc,
@@ -39,6 +40,35 @@ def destroy_args(cluster: str) -> list:
     return ["-var", "nodes={}"]
 
 
+def sweep(cluster: str) -> set:
+    """Delete the VMs the cluster was built with. Returns those still there.
+
+    Not multipass.delete_purge: that ends with a bare `multipass purge`, which
+    erases every deleted VM on the host that its owner could still recover.
+    """
+    owned = ownership.owned(cluster)
+    for node in multipass.list_vms():
+        if node.name in owned:
+            proc.run("multipass", "delete", "--purge", node.name, check=False)
+    return owned & {node.name for node in multipass.list_vms()}
+
+
+def refuse_to_guess(cluster: str):
+    """Fail when VMs that nobody recorded could be this cluster's.
+
+    A cluster built before the record existed has none, and its VMs' names do
+    not tell them from those of a cluster whose name starts the same.
+    """
+    listed = {node.name for node in multipass.list_vms(f"{cluster}-")}
+    unknown = " ".join(sorted(listed - ownership.owned_by_others(cluster)))
+    if unknown:
+        proc.die(
+            f"no record of the VMs built for '{cluster}', so these were left "
+            f"alone: {unknown}. If they are its VMs, delete them with: "
+            f"multipass delete --purge {unknown}"
+        )
+
+
 def main(argv):
     cluster = planvars.require_cluster_name(argv[0] if argv else "", USAGE)
     proc.require_tools("terraform", "multipass")
@@ -46,6 +76,11 @@ def main(argv):
     # 1. Terraform destroy (if workspace exists)
     terraform.init()
     if terraform.workspace_select(cluster):
+        # This checkout's state can be older than a teardown from another one,
+        # and a VM it lists can be another cluster's by now.
+        terraform.forget_vms(
+            terraform.state_vms() & ownership.owned_by_others(cluster)
+        )
         terraform.destroy(
             *destroy_args(cluster), "-var", f"cluster_name={cluster}", "-input=false"
         )
@@ -53,10 +88,9 @@ def main(argv):
     else:
         print(f"no terraform workspace '{cluster}' — skipping destroy")
 
-    # 2. Backend sweep: purge any leftover VMs with the prefix
-    leftovers = [node.name for node in multipass.list_vms(f"{cluster}-")]
-    if leftovers:
-        multipass.delete_purge(leftovers)
+    # 2. Backend sweep: whatever the destroy left behind
+    recorded = bool(ownership.owned(cluster))
+    remaining = sweep(cluster)
 
     # 3. Remove generated inventory + ssh config + registry entry
     (paths.INV_DIR / f"{cluster}.ini").unlink(missing_ok=True)
@@ -70,6 +104,13 @@ def main(argv):
     else:
         print(f"==> no cluster info to remove at {info}")
     credentials.remove(cluster)
+
+    # 4. The record goes last: while a VM remains, the next run needs it.
+    if remaining:
+        proc.die(f"could not delete {' '.join(sorted(remaining))}; deprovision again")
+    ownership.forget(cluster)
+    if not recorded:
+        refuse_to_guess(cluster)
     print(f"==> cluster '{cluster}' fully deprovisioned")
 
 

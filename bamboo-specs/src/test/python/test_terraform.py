@@ -4,10 +4,11 @@ These pin the invariants that have actually bitten this lab — -parallelism=1
 surviving, the retry-once behaviour, and select-or-create for workspaces.
 """
 
+import json
 import subprocess
 
 import pytest
-from forgelab import terraform
+from forgelab import ownership, terraform
 
 
 class FakeRun:
@@ -94,3 +95,43 @@ def test_workspace_delete_leaves_default_selected(fake_run):
 def test_destroy_never_raises(fake_run):
     fake_run([1])
     terraform.destroy("-input=false")
+
+
+# Rule R1 of VISION.md: a cluster's teardown deletes its VMs and no other VM, so
+# the VMs are recorded as the cluster's before the first one exists.
+
+
+def test_apply_records_the_vms_even_when_it_fails(fake_run, tmp_path, monkeypatch):
+    monkeypatch.setattr(terraform.paths, "FORGELAB_HOME", tmp_path)
+    varfile = tmp_path / "lab.tfvars.json"
+    nodes = {"lab-management-1": {}, "lab-compute-1": {}}
+    varfile.write_text(json.dumps({"cluster_name": "lab", "nodes": nodes}))
+    fake_run([1, 1])
+    with pytest.raises(subprocess.CalledProcessError):
+        terraform.apply_retry(f"-var-file={varfile}", "-input=false")
+    assert ownership.owned("lab") == {"lab-management-1", "lab-compute-1"}
+
+
+def test_a_name_belongs_to_the_last_cluster_built_with_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(terraform.paths, "FORGELAB_HOME", tmp_path)
+    ownership.record("lab", ["lab-management-1", "lab-b-management-1"])
+    ownership.record("lab-b", ["lab-b-management-1"])
+    assert ownership.owned("lab") == {"lab-management-1"}
+
+
+def test_state_vms_reads_the_addresses_terraform_lists(monkeypatch):
+    listed = (
+        "local_file.cloud_init\n"
+        'module.vms.multipass_instance.node["lab-management-1"]\n'
+        'module.vms.multipass_instance.node["lab-hdfs-datanode-2"]\n'
+    )
+    monkeypatch.setattr(terraform.proc, "run_out", lambda *_, **__: listed)
+    assert terraform.state_vms() == {"lab-management-1", "lab-hdfs-datanode-2"}
+
+
+def test_forget_vms_names_the_address_terraform_lists(fake_run):
+    runner = fake_run()
+    terraform.forget_vms({"lab-management-1"})
+    assert runner.calls[0][-3:] == [
+        "state", "rm", 'module.vms.multipass_instance.node["lab-management-1"]'
+    ]

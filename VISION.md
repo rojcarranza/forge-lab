@@ -24,7 +24,7 @@ The first version's list, as the design records it.
 
 | Rule | In plain words | Tool | Covers |
 |---|---|---|---|
-| R1 | Deprovisioning a cluster deletes that cluster's VMs and no other VM. | Lean | `bamboo-specs/src/main/java/lab/deprovisioncluster/scripts/deprovision.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/multipass.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/planvars.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/terraform.py` |
+| R1 | Deprovisioning a cluster deletes that cluster's VMs and no other VM. | Lean | `bamboo-specs/src/main/java/lab/deprovisioncluster/scripts/deprovision.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/multipass.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/planvars.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/terraform.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/ownership.py` |
 | R2 | Provisioning stops before it changes anything when the cluster name already has VMs. | Lean | `bamboo-specs/src/main/java/lab/provisioncluster/scripts/provision.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/multipass.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/proc.py` |
 | R3 | A cluster config with a missing value, an unknown key or a node count its technology forbids is refused, except inside a disabled technology's sizing. | Lean | `bamboo-specs/src/main/java/lab/shared/python/forgelab/clusterconfig.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/planvars.py`, `bamboo-specs/src/main/java/lab/shared/python/forgelab/proc.py` |
 | R4 | A cluster gets the VMs its config enables and no others, so a disabled technology adds none. | Lean | `bamboo-specs/src/main/java/lab/shared/python/forgelab/clusterconfig.py`, `bamboo-specs/src/main/java/lab/provisioncluster/scripts/provision.py`, `bamboo-specs/src/main/java/lab/shared/terraform/*.tf` |
@@ -49,11 +49,11 @@ Where each rule comes from:
 | Done | # | Piece | Needs | Rules | Check | Done when |
 |---|---|---|---|---|---|---|
 | [x] | 1 | The code as it was | - | none | `make unit` | it joined |
-| [ ] | 2 | Fix and prove R1 | 1 | R1 | `sh scripts/proofs.sh R1` | the check passes |
+| [x] | 2 | Fix and prove R1 | 1 | R1 | `sh scripts/proofs.sh R1` | the check passes |
 | [ ] | 3 | Prove R2 | 1 | R2 | `sh scripts/proofs.sh R2` | the check passes |
 | [ ] | 4 | Prove R3 | 1 | R3 | `sh scripts/proofs.sh R3` | the check passes |
 | [x] | 5 | Prove R4 | 1 | R4 | `sh scripts/proofs.sh R4` | the check passes |
-| [ ] | 6 | Prove R5 | 1 | R5 | `sh scripts/proofs.sh R5` | the check passes |
+| [x] | 6 | Prove R5 | 1 | R5 | `sh scripts/proofs.sh R5` | the check passes |
 | [ ] | 7 | Prove R6 | 1 | R6 | `sh scripts/proofs.sh R6` | the check passes |
 | [x] | 8 | Prove R7 | 1 | R7 | `sh scripts/proofs.sh R7` | the check passes |
 | [x] | 9 | Fix and prove R8 | 1 | R8 | `sh scripts/proofs.sh R8` | the check passes |

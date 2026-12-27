@@ -109,7 +109,8 @@ Five stages, in `provision.py`, in this order:
    then apply with `-parallelism=1`. That flag is load-bearing: concurrent
    `multipass launch` calls race in multipassd's MAC allocation, every VM of
    the batch comes up with the same MAC, and DHCP hands them one shared lease.
-   A failed apply is retried once after 10s.
+   A failed apply is retried once after 10s. The names of the VMs go to
+   `~/.forgelab/vms/<cluster>.txt` before the first one is created.
 3. **Inventory** — the Terraform multipass provider does not expose VM
    addresses, so the Ansible inventory is rendered from live `multipass list`
    state, then checked: provisioning stops here, before anything is installed,
@@ -144,6 +145,7 @@ slate, not a re-run of `make provision`.
 | `.../shared/ansible/inventory/<cluster>.ini` | provision | deprovision |
 | `~/.forgelab/ssh_config.d/<cluster>.conf` | provision | deprovision |
 | `~/.forgelab/<cluster>-credentials.yml` (0600) | install | deprovision |
+| `~/.forgelab/vms/<cluster>.txt` | provision, before the first VM | deprovision, last |
 | `cluster_registered/<cluster>_cluster_info.yml` | provision, last | deprovision |
 
 None of the generated Terraform or Ansible files are committed. The cluster
@@ -204,12 +206,14 @@ Four steps, each safe to repeat:
    generated `.tfvars.json` when it is there and `nodes={}` when it is not —
    destroy works from state, not from variables, so deleting or renaming a
    cluster config can never strand a running cluster.
-2. A backend sweep: `multipass delete --purge` on anything still named
-   `<cluster>-*`, then `multipass purge`. This is the real guarantee; the
-   destroy above is best-effort.
+2. A backend sweep: `multipass delete --purge` on each VM listed in
+   `~/.forgelab/vms/<cluster>.txt` that still stands. This is the real
+   guarantee; the destroy above is best-effort. A VM of another cluster, or one
+   you launched yourself, is never touched, whatever its name starts with.
 3. Delete the generated inventory, the generated tfvars, and the ssh config.
 4. Delete the cluster info file and the credentials file. The run prints the
-   registry path it cleared, so a no-op is visible rather than silent.
+   registry path it cleared, so a no-op is visible rather than silent. The VM
+   record goes last, and only once all its VMs are gone.
 
 Deprovision takes only `CLUSTER` — never a config — so it works on a cluster
 whose config file has since changed or been deleted.
@@ -217,8 +221,9 @@ whose config file has since changed or been deleted.
 If something is truly wedged, the manual equivalent is:
 
 ```bash
-multipass list | grep '^lab1-'
-multipass delete --purge lab1-management-1 ...   # then: multipass purge
+cat ~/.forgelab/vms/lab1.txt                      # the VMs it was built with
+multipass delete --purge lab1-management-1 ...
+rm -f ~/.forgelab/vms/lab1.txt
 rm -f ~/.forgelab/ssh_config.d/lab1.conf ~/.forgelab/lab1-credentials.yml
 rm -f cluster_registered/lab1_cluster_info.yml
 rm -f bamboo-specs/src/main/java/lab/shared/ansible/inventory/lab1.ini
@@ -232,6 +237,8 @@ terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform workspace delet
 | `missing tool: terraform` | One of the four required binaries is not on `PATH` | Install it; the check is up front, before anything is built |
 | `no config at .../cluster_configs/lab1_cluster.yaml (available: …)` | `CLUSTER`/`CONFIG` names a config that does not exist | The error lists the configs that *do* exist — pick one, or add the file |
 | `VMs with prefix 'lab1-' already exist; deprovision first` | A previous run's VMs are still there | `make deprovision CLUSTER=lab1`, or pick another `CLUSTER` name |
+| `no record of the VMs built for 'lab1', so these were left alone: …` | The cluster was built before provision recorded its VMs, so their names alone cannot tell them from another cluster's | If they are its VMs, run the `multipass delete --purge` command the error prints |
+| `could not delete lab1-…; deprovision again` | multipass refused to delete a VM | Read multipass's own error above it, then `make deprovision CLUSTER=lab1` |
 | `duplicate node IP(s) … multipass assigned the same MAC` | The multipassd MAC race | Deprovision and re-run. If it recurs, confirm `-parallelism=1` is still in `terraform.apply_retry` |
 | `no address for node(s) [<node> …] … multipass reported none the host can reach` | Those VMs launched but never got a lease | Deprovision and re-run; check `multipass list` for VMs stuck in `Starting` |
 | `multipass does not list VM(s) [<vm> …] that the config asks for` | Terraform's apply succeeded, but `multipass list` does not show those VMs | Check `multipass list`, then deprovision and re-run |

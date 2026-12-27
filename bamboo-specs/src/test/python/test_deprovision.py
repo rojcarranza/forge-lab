@@ -2,6 +2,7 @@
 
 import deprovision
 import pytest
+from forgelab import ownership
 from forgelab.multipass import Node
 from forgelab.proc import LabError
 
@@ -13,6 +14,7 @@ def lab(tmp_path, monkeypatch):
 
     class FakeTerraform:
         workspace_exists = True
+        state = ()
 
         def init(self):
             calls.append(("init",))
@@ -27,15 +29,25 @@ def lab(tmp_path, monkeypatch):
         def workspace_delete(self, name):
             calls.append(("workspace_delete", name))
 
+        def state_vms(self):
+            return set(self.state)
+
+        def forget_vms(self, names):
+            calls.append(("forget_vms", tuple(sorted(names))))
+
     class FakeMultipass:
         def __init__(self):
             self.vms = []
+            self.undeletable = set()
 
         def list_vms(self, prefix=""):
             return [n for n in self.vms if n.name.startswith(prefix)]
 
-        def delete_purge(self, names):
-            calls.append(("delete_purge", tuple(names)))
+        def run(self, *args, check=True):
+            assert args[:3] == ("multipass", "delete", "--purge"), args
+            self.vms = [
+                n for n in self.vms if n.name != args[3] or n.name in self.undeletable
+            ]
 
     fake_tf, fake_mp = FakeTerraform(), FakeMultipass()
     inv_dir, ssh_dir = tmp_path / "inventory", tmp_path / "ssh_config.d"
@@ -45,12 +57,14 @@ def lab(tmp_path, monkeypatch):
     monkeypatch.setattr(deprovision, "terraform", fake_tf)
     monkeypatch.setattr(deprovision, "multipass", fake_mp)
     monkeypatch.setattr(deprovision.proc, "require_tools", lambda *_: None)
+    monkeypatch.setattr(deprovision.proc, "run", fake_mp.run)
     registry_dir = tmp_path / "cluster_registered"
     registry_dir.mkdir()
     monkeypatch.setattr(deprovision.paths, "INV_DIR", inv_dir)
     monkeypatch.setattr(deprovision.sshconf.paths, "SSH_CONF_DIR", ssh_dir)
     monkeypatch.setattr(deprovision.paths, "REGISTRY_DIR", registry_dir)
     monkeypatch.setattr(deprovision.paths, "TF_DIR", tmp_path / "terraform")
+    monkeypatch.setattr(deprovision.paths, "FORGELAB_HOME", tmp_path / ".forgelab")
 
     return type(
         "Lab",
@@ -81,8 +95,9 @@ def test_destroys_then_deletes_the_workspace(lab):
     deprovision.main(["lab1"])
     assert lab.calls[0] == ("init",)
     assert lab.calls[1] == ("select", "lab1")
-    assert lab.calls[2][0] == "destroy"
-    assert lab.calls[3] == ("workspace_delete", "lab1")
+    assert lab.calls[2][0] == "forget_vms"
+    assert lab.calls[3][0] == "destroy"
+    assert lab.calls[4] == ("workspace_delete", "lab1")
 
 
 def test_skips_destroy_when_no_workspace_exists(lab, capsys):
@@ -92,15 +107,64 @@ def test_skips_destroy_when_no_workspace_exists(lab, capsys):
     assert "skipping destroy" in capsys.readouterr().out
 
 
-def test_sweeps_leftover_vms_after_terraform(lab):
-    lab.mp.vms = [Node("lab1-management-1", []), Node("other-management-1", [])]
-    deprovision.main(["lab1"])
-    assert ("delete_purge", ("lab1-management-1",)) in lab.calls
+def build(lab, cluster, *names):
+    """VMs that stand and are recorded, as a provision leaves them."""
+    ownership.record(cluster, names)
+    lab.mp.vms += [Node(name, []) for name in names]
 
 
-def test_does_not_sweep_when_the_backend_is_clean(lab):
+def standing(lab):
+    return [node.name for node in lab.mp.vms]
+
+
+# The tests down to the next heading hold rule R1 of VISION.md: deprovisioning a
+# cluster deletes that cluster's VMs and no other VM.
+
+
+def test_leaves_a_cluster_whose_name_starts_the_same(lab):
+    build(lab, "lab", "lab-management-1", "lab-compute-1")
+    build(lab, "lab-2", "lab-2-management-1")
+    deprovision.main(["lab"])
+    assert standing(lab) == ["lab-2-management-1"]
+
+
+def test_leaves_deleted_vms_their_owner_can_still_recover(lab):
+    """The fake refuses every multipass command but `delete --purge <name>`, so
+    a bare `multipass purge` fails here."""
+    build(lab, "lab1", "lab1-management-1")
     deprovision.main(["lab1"])
-    assert not [c for c in lab.calls if c[0] == "delete_purge"]
+    assert standing(lab) == []
+
+
+def test_keeps_another_clusters_vm_out_of_the_destroy(lab):
+    """A state left behind by a teardown from another checkout still lists it."""
+    build(lab, "lab-b", "lab-b-management-1")
+    lab.tf.state = ("lab-management-1", "lab-b-management-1")
+    deprovision.main(["lab"])
+    kinds = [call[0] for call in lab.calls]
+    assert ("forget_vms", ("lab-b-management-1",)) in lab.calls
+    assert kinds.index("forget_vms") < kinds.index("destroy")
+
+
+def test_a_vm_that_will_not_go_fails_the_run_and_stays_recorded(lab):
+    build(lab, "lab1", "lab1-management-1", "lab1-compute-1")
+    lab.mp.undeletable = {"lab1-compute-1"}
+    with pytest.raises(LabError, match="could not delete lab1-compute-1"):
+        deprovision.main(["lab1"])
+    lab.mp.undeletable = set()
+    deprovision.main(["lab1"])
+    assert standing(lab) == []
+
+
+def test_vms_from_before_the_record_are_named_and_left(lab):
+    build(lab, "lab-2", "lab-2-management-1")
+    lab.mp.vms.append(Node("lab-management-1", []))
+    with pytest.raises(LabError, match="delete --purge lab-management-1$"):
+        deprovision.main(["lab"])
+    assert standing(lab) == ["lab-2-management-1", "lab-management-1"]
+
+
+# --- generated files --------------------------------------------------------
 
 
 def test_removes_the_generated_inventory_and_ssh_config(lab):
@@ -131,8 +195,7 @@ def test_tolerates_already_missing_generated_files(lab):
     deprovision.main(["lab1"])
 
 
-def test_removes_the_credentials_file(lab, tmp_path, monkeypatch):
-    monkeypatch.setattr(deprovision.credentials.paths, "FORGELAB_HOME", tmp_path)
+def test_removes_the_credentials_file(lab):
     deprovision.credentials.write("lab1", {"keycloak_admin_password": "hunter22"})
     deprovision.main(["lab1"])
     assert not deprovision.credentials.path("lab1").exists()

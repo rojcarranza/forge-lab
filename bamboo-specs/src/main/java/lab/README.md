@@ -53,6 +53,7 @@ code that reads it.
 | `clusterconfig.py` | parse and validate `cluster_configs/<name>_cluster.yaml`; derive the Terraform nodes map, inventory groups, and registry sizing |
 | `planvars.py`  | resolve `(cluster_name, cluster_config)` into a cluster name and a loaded `ClusterConfig` |
 | `terraform.py` | init / workspace / apply-with-retry / destroy              |
+| `ownership.py` | `~/.forgelab/vms/<cluster>.txt`, the VMs a cluster was built with |
 | `multipass.py` | the VM backend seam — parse `multipass list`, purge VMs    |
 | `inventory.py` | render the ansible inventory, read hosts back out          |
 | `sshconf.py`   | per-cluster `~/.forgelab/ssh_config.d/<cluster>.conf`      |
