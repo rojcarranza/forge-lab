@@ -102,7 +102,7 @@ Plan variables: `cluster_name` (required, `[a-z0-9-]+`), `cluster_type` (optiona
 Plan variable: `cluster_name`.
 
 1. `terraform workspace select <name>` → `destroy -auto-approve`
-2. Backend sweep: `multipass list | grep '<name>-'` → `multipass delete --purge` leftovers
+2. Backend sweep: `multipass delete --purge` on the VMs recorded for the cluster in `~/.forgelab/vms/<name>.txt`
 3. Remove generated inventory + workspace. Idempotent — safe to run twice; this is also the recovery path after partial provision failure.
 
 ### VM sizing defaults (tunable per cluster tfvars)

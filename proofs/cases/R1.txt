@@ -1,0 +1,23 @@
+up:0:lab:management down:0:lab
+up:0:lab:management up:0:lab-2:management down:0:lab
+up:0:lab:management up:0:lab-2:management down:1:lab
+up:0:lab:management up:1:lab-2:management down:0:lab-2
+up:0:lab:compute,management up:0:lab-2:management up:0:lab2:management down:0:lab
+up:0:lab-2:management up:0:lab:management
+up:0:lab:b-management,management down:0:lab-b
+up:0:lab:b-management,management up:0:lab-b:management down:1:lab
+up:0:lab:b-management,management erase:lab-b-management-1 up:0:lab-b:management down:0:lab
+up:0:lab:b-management,management erase:lab-b-management-1 up:1:lab-b:management down:1:lab
+up:0:lab:b-management,management down:1:lab up:1:lab-b:management down:0:lab
+up:0:lab:b-management,management down:1:lab up:1:lab-b:management down:0:lab down:0:lab-b
+up:0:lab:compute,management:1 up:0:lab-2:management down:0:lab
+up:0:lab:compute,management:1 up:0:lab-2:management down:1:lab
+up:0:lab:compute,management:0 launch:lab-spare down:0:lab
+up:0:lab:management launch:lab-spare launch:lab launch:tf-demo down:1:lab
+up:0:lab:management up:0:lab-2:management trash:lab-2-management-1 down:0:lab
+up:0:lab:management launch:spare trash:spare trash:lab-management-1 down:0:lab
+up:0:lab:management down:0:lab down:0:lab
+up:0:lab:management up:0:lab-2:management down:0:lab down:0:lab up:1:lab-3:management down:1:lab-2
+up:0:lab:management erase:lab-management-1 up:1:lab:compute,management down:0:lab
+launch:lab-2-management-1 down:0:lab
+down:0:lab

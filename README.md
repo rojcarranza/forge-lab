@@ -580,11 +580,19 @@ make deprovision CLUSTER=lab1
 ```
 
 1. `terraform workspace select <name>` → `destroy -auto-approve`.
-2. Backend sweep: `multipass list | grep '<name>-'` → `multipass delete --purge`
-   any stragglers the backend's Terraform provider left behind.
+2. Backend sweep: `multipass delete --purge` on each VM the cluster was built
+   with that still stands. Provision writes those names to
+   `~/.forgelab/vms/<name>.txt` before it creates the first VM, so a teardown
+   from another checkout finds them, and `lab-2`'s VMs survive a teardown of
+   `lab`.
 3. Removes the generated inventory file and the Terraform workspace.
 4. Removes `~/.forgelab/ssh_config.d/<name>.conf` and the cluster's
-   `cluster_registered/<name>_cluster_info.yml`.
+   `cluster_registered/<name>_cluster_info.yml`, then the VM record. When a VM
+   could not be deleted, the record stays and the run fails naming the VM.
+
+A cluster built before that record existed has none. When VMs that could be its
+own are left after the destroy, the run fails and prints the command that
+deletes them.
 
 Deprovision is **idempotent** — safe to run twice, and it's also the
 recovery path after a partial/failed provision (see Troubleshooting).
@@ -707,7 +715,7 @@ re-run.
 **Partial provision failure**
 There is no automatic rollback. Run `make deprovision CLUSTER=<name>` — it's
 idempotent and is the designated recovery path: it destroys Terraform state
-for that workspace, sweeps any leftover `<name>-*` VMs directly via
+for that workspace, sweeps any VM it recorded for the cluster directly via
 `multipass`, and removes the generated inventory, leaving you clean to
 provision again.
 
@@ -755,6 +763,7 @@ forge-lab/
 ├── README.md                       # this file
 ├── VISION.md                       # done-when list, rules to prove, pieces
 ├── scripts/                        # plan-first.sh, proofs.sh: the pull request check
+├── proofs/                         # Lean and TLA+ proofs, and the cases that tie them to the scripts
 ├── AGENTS.md                       # repo conventions and command reference
 ├── Makefile                        # up / down / provision / deprovision / relicense / lint
 ├── bamboo-specs/                   # Java + Maven (Bamboo Specs plans-as-code)
