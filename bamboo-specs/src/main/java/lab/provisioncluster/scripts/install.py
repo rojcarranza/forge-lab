@@ -41,6 +41,9 @@ def run(cluster: str, config):
     inv = paths.INV_DIR / f"{cluster}.ini"
     if not inv.is_file():
         proc.die(f"no inventory for {cluster} — provision it first")
+    # A refused provision leaves its inventory on disk, and `make addons` starts
+    # here. Before the credentials, so a refused install mints no password.
+    inventory.assert_unique_ips(inv)
 
     # Gate the play on the hosts actually being routable. Without it a
     # just-launched cluster fails every host with 'No route to host'

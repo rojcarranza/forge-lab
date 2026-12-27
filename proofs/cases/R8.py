@@ -1,5 +1,8 @@
 """Provision each cluster read from stdin with the shipped code and print what it did.
 
+Each cluster is then installed on again from the inventory that run left behind, as `make addons`
+does, and has to get the same answer.
+
 Only the edges are stand-ins: the terraform, multipass and ansible-playbook programs, the ssh
 probe, and every folder the lab writes to. R8.lean says how a line describes a cluster.
 """
@@ -28,7 +31,22 @@ REFUSALS = {
 }
 
 
+def outcome(stage, installed):
+    from forgelab import proc
+
+    installed.clear()
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            stage(["lab1"])
+    except proc.LabError as err:
+        if installed:
+            return f"installed on {' '.join(installed)}, then: {err}"
+        return next((said for words, said in REFUSALS.items() if words in str(err)), str(err))
+    return f"installs on {' '.join(installed)}" if installed else "installed nothing"
+
+
 def answer(line, home):
+    import install
     import provision
     from forgelab import inventory, paths, proc, reachability
 
@@ -59,14 +77,9 @@ def answer(line, home):
     config = CONFIG.format(count=max(len(reported) - 1, 0))
     (home / "lab1_cluster.yaml").write_text(config)
 
-    try:
-        with contextlib.redirect_stdout(sys.stderr):
-            provision.main(["lab1"])
-    except proc.LabError as err:
-        if installed:
-            return f"installed on {' '.join(installed)}, then: {err}"
-        return next((said for words, said in REFUSALS.items() if words in str(err)), str(err))
-    return f"installs on {' '.join(installed)}" if installed else "installed nothing"
+    provisioned = outcome(provision.main, installed)
+    again = outcome(install.main, installed)
+    return provisioned if again == provisioned else f"{provisioned}; make addons: {again}"
 
 
 def main():
