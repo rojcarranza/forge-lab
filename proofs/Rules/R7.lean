@@ -5,8 +5,8 @@ The words come from VISION.md, docs/provisioning-without-bamboo.md and "Lost cre
 docs/using-cluster-addons.md. The code this describes is `credentials.py` and `install.py`;
 proofs/cases/R7.sh runs that code on the cases in R7.txt.
 
-Each install here runs to its end or is refused. One cut off while it writes the credentials file is
-not described: `credentials.write` empties the file first, so its passwords can be lost.
+Each install here runs to its end, is refused, or stops because the credentials file cannot be saved,
+as on a full disk. A computer that loses power during the save is not described.
 -/
 
 /-- A cluster's passwords, each under its key. -/
@@ -23,6 +23,8 @@ structure Install where
   technologies : List String
   /-- Whether every node has an address of its own. Without that the install is refused. -/
   addressed : Bool
+  /-- Whether the credentials file can be saved. Without that an install with a new password stops. -/
+  saves : Bool
   /-- The new password this run would make for a key. -/
   fresh : String → String
 
@@ -33,7 +35,8 @@ def minted (has : Passwords) (run : Install) : Passwords :=
 
 /-- What the run gives the playbook, if it starts it. -/
 def given (has : Passwords) (run : Install) : Option Passwords :=
-  if run.addressed then some (has ++ minted has run) else none
+  if run.addressed && (run.saves || (minted has run).isEmpty) then some (has ++ minted has run)
+  else none
 
 /-- What the cluster has after the run. -/
 def kept (has : Passwords) (run : Install) : Passwords :=
@@ -67,8 +70,8 @@ theorem kept_keeps {has : Passwords} {run : Install} {key password : String}
   | none => exact had
   | some passwords => exact given_keeps had starts
 
-/-- After any installs, whatever each enables and whether or not it is refused, a password the
-cluster had is still stored, and the next install gives the playbook that same password. -/
+/-- After any installs, whatever each enables and whether it runs, is refused or cannot save, a password
+the cluster had is still stored, and the next install gives the playbook that same password. -/
 theorem R7 (has : Passwords) (runs : List Install) (key password : String)
     (had : has.lookup key = some password) :
     (keptAfter has runs).lookup key = some password ∧
@@ -82,11 +85,11 @@ theorem R7 (has : Passwords) (runs : List Install) (key password : String)
   exact ⟨stored, fun _ _ starts => given_keeps stored starts⟩
 
 /-- The rule is not kept by making no password: an install that starts has one for every key its
-technologies need. -/
-theorem install_has_every_password (has : Passwords) (run : Install) (starts : run.addressed = true)
-    (key : String) (needed : key ∈ run.technologies.flatMap needs) :
+technologies need. A disk with no room stops only an install that has a new password to save. -/
+theorem install_has_every_password (has : Passwords) (run : Install) (addressed : run.addressed = true)
+    (saves : run.saves = true ∨ minted has run = []) (key : String) (needed : key ∈ run.technologies.flatMap needs) :
     ∃ passwords, given has run = some passwords ∧ (passwords.lookup key).isSome := by
-  refine ⟨has ++ minted has run, by simp [given, starts], ?_⟩
+  refine ⟨has ++ minted has run, by rcases saves with saves | saves <;> simp [given, addressed, saves], ?_⟩
   rw [lookup_append]
   cases had : has.lookup key with
   | some _ => simp

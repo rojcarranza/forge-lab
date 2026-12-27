@@ -8,13 +8,15 @@ def passwords (text : String) : Passwords :=
       | [key, password] => (key, password)
       | _ => (pair, "")
 
-/-- Reads the install that comes `number`th: its technologies split by "+", "-" for none, and "!"
-in front when a node has no address. A password it makes is written as new and that number. -/
+/-- Reads the install that comes `number`th: its technologies split by "+", "-" for none, with
+"!" in front when a node has no address or "~" when the disk has no room to save. A password it makes is written as new and that number. -/
 def install (number : Nat) (text : String) : Install :=
   let bad := text.startsWith "!"
-  let names := if bad then (text.drop 1).toString else text
+  let full := text.startsWith "~"
+  let names := if bad || full then (text.drop 1).toString else text
   { technologies := if names == "-" then [] else names.splitOn "+"
     addressed := !bad
+    saves := !full
     fresh := fun _ => s!"new{number}" }
 
 def say (has : Passwords) : String :=
@@ -27,7 +29,7 @@ def answers (has : Passwords) (number : Nat) : List String → List String
     let run := install number text
     let gives := match given has run with
       | some passwords => s!"gives {say passwords}"
-      | none => "refused"
+      | none => if run.addressed then "cannot save" else "refused"
     s!"{gives}; keeps {say (kept has run)}" :: answers (kept has run) (number + 1) rest
 
 def answer (line : String) : String :=

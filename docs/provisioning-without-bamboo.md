@@ -119,7 +119,9 @@ Five stages, in `provision.py`, in this order:
    config is written once the check passes.
 4. **Install** — wait until every node answers on TCP 22 (60 attempts, 5s
    apart), generate or reuse the cluster's credentials, then run `site.yml`
-   with the technology list as `addons`. The wait exists because
+   with the technology list as `addons`. If new credentials cannot be saved,
+   as on a full disk, the install stops there and the saved ones stay as they
+   were. The wait exists because
    `multipass launch` returns before the host can necessarily route to the new
    VM; without it the play fails every host at once with `No route to host`
    seconds in, discarding VMs that were seconds from ready.
