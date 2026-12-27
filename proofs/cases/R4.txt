@@ -1,0 +1,271 @@
+management=1
+management=1 without lab1-management-1
+management=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +opensearch:master=1
+management=1 +opensearch:master=1 without lab1-management-1
+management=1 +opensearch:master=1 without lab1-opensearch-master-1
+management=1 +opensearch:master=1 without lab1-management-1 lab1-opensearch-master-1
+management=1 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1
+management=1 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-opensearch-master-1
+management=1 -opensearch:master=1
+management=1 -opensearch:master=1 without lab1-management-1
+management=1 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2
+management=1 +hdfs:namenode=1,datanode=2 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 without lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-opensearch-master-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=1 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 -hdfs:namenode=1,datanode=2
+management=1 -hdfs:namenode=1,datanode=2 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-opensearch-master-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1 lab1-opensearch-master-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1
+management=1 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-opensearch-master-1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2
+management=2 compute=2 without lab1-management-1
+management=2 compute=2 without lab1-compute-2
+management=2 compute=2 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-compute-2
+management=2 compute=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 +opensearch:master=1
+management=2 compute=2 +opensearch:master=1 without lab1-management-1
+management=2 compute=2 +opensearch:master=1 without lab1-opensearch-master-1
+management=2 compute=2 +opensearch:master=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 +opensearch:master=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1
+management=2 compute=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 -opensearch:master=1
+management=2 compute=2 -opensearch:master=1 without lab1-management-1
+management=2 compute=2 -opensearch:master=1 without lab1-compute-2
+management=2 compute=2 -opensearch:master=1 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -opensearch:master=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-compute-2
+management=2 compute=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 without lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-opensearch-master-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-opensearch-master-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 +hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 without lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-opensearch-master-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-opensearch-master-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 +opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-opensearch-master-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-2 lab1-compute-1 lab1-compute-2
+management=2 compute=2 -hdfs:namenode=1,datanode=2 -opensearch:master=1 -splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-management-2 lab1-compute-1 lab1-compute-2
+management=1 compute=0 +keycloak
+management=1 compute=0 +keycloak without lab1-management-1
+management=1 +keycloak +hdfs:namenode=1,datanode=2
+management=1 +keycloak +hdfs:namenode=1,datanode=2 without lab1-management-1
+management=1 +keycloak +hdfs:namenode=1,datanode=2 without lab1-hdfs-datanode-2
+management=1 +keycloak +hdfs:namenode=1,datanode=2 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 +keycloak +hdfs:namenode=1,datanode=2 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 compute=0 -keycloak
+management=1 compute=0 -keycloak without lab1-management-1
+management=1 -keycloak +hdfs:namenode=1,datanode=2
+management=1 -keycloak +hdfs:namenode=1,datanode=2 without lab1-management-1
+management=1 -keycloak +hdfs:namenode=1,datanode=2 without lab1-hdfs-datanode-2
+management=1 -keycloak +hdfs:namenode=1,datanode=2 without lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 -keycloak +hdfs:namenode=1,datanode=2 without lab1-management-1 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2
+management=1 compute=2 +hdfs:namenode=1,datanode=3 -opensearch:master=3 +keycloak +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 compute=2 +hdfs:namenode=1,datanode=3 -opensearch:master=3 +keycloak +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 compute=2 +hdfs:namenode=1,datanode=3 -opensearch:master=3 +keycloak +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 compute=2 +hdfs:namenode=1,datanode=3 -opensearch:master=3 +keycloak +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-hdfs-datanode-3 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 compute=2 +hdfs:namenode=1,datanode=3 -opensearch:master=3 +keycloak +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-hdfs-datanode-3 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 compute=2 +keycloak +hdfs:namenode=1,datanode=3 +opensearch:master=3 +splunk:cluster-manager=1,indexer=2,search-head=1
+management=1 compute=2 +keycloak +hdfs:namenode=1,datanode=3 +opensearch:master=3 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1
+management=1 compute=2 +keycloak +hdfs:namenode=1,datanode=3 +opensearch:master=3 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-splunk-search-head-1
+management=1 compute=2 +keycloak +hdfs:namenode=1,datanode=3 +opensearch:master=3 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-hdfs-datanode-3 lab1-opensearch-master-1 lab1-opensearch-master-2 lab1-opensearch-master-3 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 compute=2 +keycloak +hdfs:namenode=1,datanode=3 +opensearch:master=3 +splunk:cluster-manager=1,indexer=2,search-head=1 without lab1-management-1 lab1-compute-1 lab1-compute-2 lab1-hdfs-namenode-1 lab1-hdfs-datanode-1 lab1-hdfs-datanode-2 lab1-hdfs-datanode-3 lab1-opensearch-master-1 lab1-opensearch-master-2 lab1-opensearch-master-3 lab1-splunk-cluster-manager-1 lab1-splunk-indexer-1 lab1-splunk-indexer-2 lab1-splunk-search-head-1
+management=1 compute=12
+management=1 compute=12 without lab1-management-1
+management=1 compute=12 without lab1-compute-12
+management=1 compute=12 without lab1-compute-1 lab1-compute-2 lab1-compute-3 lab1-compute-4 lab1-compute-5 lab1-compute-6 lab1-compute-7 lab1-compute-8 lab1-compute-9 lab1-compute-10 lab1-compute-11 lab1-compute-12
+management=1 compute=12 without lab1-management-1 lab1-compute-1 lab1-compute-2 lab1-compute-3 lab1-compute-4 lab1-compute-5 lab1-compute-6 lab1-compute-7 lab1-compute-8 lab1-compute-9 lab1-compute-10 lab1-compute-11 lab1-compute-12

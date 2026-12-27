@@ -205,6 +205,26 @@ def test_installs_nothing_when_one_node_has_no_address(lab, monkeypatch, reporte
     assert [c[0] for c in lab.calls] == ["tf-init", "tf-workspace", "tf-apply"]
 
 
+@pytest.mark.parametrize(
+    "absent",
+    [
+        pytest.param("lab1-hdfs-datanode-2", id="one-of-a-group"),
+        pytest.param("lab1-compute-1", id="a-whole-group"),
+    ],
+)
+def test_installs_nothing_when_multipass_does_not_list_a_vm(lab, monkeypatch, absent):
+    """VISION.md rule R4: a cluster gets every VM its config enables."""
+    list_vms = provision.multipass.list_vms
+    monkeypatch.setattr(
+        provision.multipass,
+        "list_vms",
+        lambda prefix="": [n for n in list_vms(prefix) if n.name != absent],
+    )
+    with pytest.raises(LabError, match=rf"does not list VM\(s\) \[{absent}\]"):
+        provision.main(["lab1"])
+    assert [c[0] for c in lab.calls] == ["tf-init", "tf-workspace", "tf-apply"]
+
+
 # --- the generated tfvars -------------------------------------------------
 
 

@@ -6,10 +6,11 @@ is rendered from live backend state after every apply.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
-from . import multipass
+from . import multipass, paths
 from .clusterconfig import CONTROL_ROLE
 from .proc import die
 
@@ -83,6 +84,22 @@ def find_missing_ips(text: str) -> list:
     return [name for name, ip in _host_lines(text) if not ip]
 
 
+def find_missing_vms(text: str, asked) -> list:
+    """The name of every VM in `asked` that has no host line, in `asked`'s order."""
+    listed = {name for name, _ in _host_lines(text)}
+    return [name for name in asked if name not in listed]
+
+
+def _asked_vms(cluster: str) -> list:
+    """The name of every VM the cluster's config asks for, as provision.py handed
+    them to Terraform."""
+    varfile = paths.TF_DIR / ".generated" / f"{cluster}.tfvars.json"
+    if not varfile.is_file():
+        die(f"no {varfile}, so nothing says which VMs '{cluster}' should have; "
+            "deprovision and re-run")
+    return list(json.loads(varfile.read_text())["nodes"])
+
+
 def find_duplicate_ips(text: str) -> list:
     ips = [ip for _, ip in parse_hosts(text)]
     return sorted({ip for ip in ips if ips.count(ip) > 1})
@@ -114,7 +131,8 @@ def control_ip(text: str) -> str:
 
 def assert_unique_ips(path):
     """Fail loudly if any node has no IP or two nodes share one (rule R8, proved
-    in proofs/Rules/R8.lean).
+    in proofs/Rules/R8.lean), or if multipass did not list a VM the cluster's
+    config asks for (rule R4, proved in proofs/Rules/R4.lean).
 
     Concurrent `multipass launch` calls race in multipassd's MAC allocation and
     every VM of the batch can come up with the SAME MAC, so DHCP hands them all
@@ -124,6 +142,9 @@ def assert_unique_ips(path):
 
     A VM that never got a lease is the quieter case: parse_hosts leaves it out,
     so nothing downstream waits for it or probes it by address.
+
+    A VM multipass does not list is quieter still: the inventory is rendered from
+    that list, so only the var-file shows that a node is gone.
     """
     path = Path(path)
     text = path.read_text()
@@ -135,6 +156,12 @@ def assert_unique_ips(path):
         )
     if not parse_hosts(text):
         die(f"inventory {path} has no hosts (multipass listed no VMs)")
+    absent = find_missing_vms(text, _asked_vms(path.stem))
+    if absent:
+        die(
+            f"multipass does not list VM(s) [{' '.join(absent)}] that the config "
+            "asks for; deprovision and re-run"
+        )
     dupes = find_duplicate_ips(text)
     if dupes:
         die(

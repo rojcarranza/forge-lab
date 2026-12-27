@@ -113,8 +113,9 @@ Five stages, in `provision.py`, in this order:
 3. **Inventory** — the Terraform multipass provider does not expose VM
    addresses, so the Ansible inventory is rendered from live `multipass list`
    state, then checked: provisioning stops here, before anything is installed,
-   if any node has no address or two nodes share one (the MAC race above). The
-   per-cluster ssh config is written once the check passes.
+   if `multipass list` leaves out a VM the config asks for, any node has no
+   address, or two nodes share one (the MAC race above). The per-cluster ssh
+   config is written once the check passes.
 4. **Install** — wait until every node answers on TCP 22 (60 attempts, 5s
    apart), generate or reuse the cluster's credentials, then run `site.yml`
    with the technology list as `addons`. The wait exists because
@@ -231,6 +232,7 @@ terraform -chdir=bamboo-specs/src/main/java/lab/shared/terraform workspace delet
 | `VMs with prefix 'lab1-' already exist; deprovision first` | A previous run's VMs are still there | `make deprovision CLUSTER=lab1`, or pick another `CLUSTER` name |
 | `duplicate node IP(s) … multipass assigned the same MAC` | The multipassd MAC race | Deprovision and re-run. If it recurs, confirm `-parallelism=1` is still in `terraform.apply_retry` |
 | `no address for node(s) [<node> …] … multipass reported none the host can reach` | Those VMs launched but never got a lease | Deprovision and re-run; check `multipass list` for VMs stuck in `Starting` |
+| `multipass does not list VM(s) [<vm> …] that the config asks for` | Terraform's apply succeeded, but `multipass list` does not show those VMs | Check `multipass list`, then deprovision and re-run |
 | `inventory … has no hosts (multipass listed no VMs)` | `multipass list` shows none of the cluster's VMs after the apply | Check `multipass list`, then deprovision and re-run |
 | `no ssh on <node> (<ip>) within 300s — the VMs are up but the host cannot route to them` | The host's route or ARP entry for the VM subnet never settled | Check `multipass list` shows the VM `Running` on that IP, then `nc -z <ip> 22` from the host. A macOS `vmnet` bridge that has gone stale is fixed by restarting multipassd (`sudo launchctl kickstart -k system/com.canonical.multipassd`) |
 | Ansible `UNREACHABLE! … No route to host` mid-play | An ARP entry dropped while the play ran | `ansible.cfg` retries the connection three times; if it still fails, re-run `make addons` — the roles are idempotent |
