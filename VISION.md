@@ -50,7 +50,7 @@ Where each rule comes from:
 |---|---|---|---|---|---|---|
 | [x] | 1 | The code as it was | - | none | `make unit` | it joined |
 | [x] | 2 | Fix and prove R1 | 1 | R1 | `sh scripts/proofs.sh R1` | the check passes |
-| [ ] | 3 | Prove R2 | 1 | R2 | `sh scripts/proofs.sh R2` | the check passes |
+| [x] | 3 | Prove R2 | 1 | R2 | `sh scripts/proofs.sh R2` | the check passes |
 | [ ] | 4 | Prove R3 | 1 | R3 | `sh scripts/proofs.sh R3` | the check passes |
 | [x] | 5 | Prove R4 | 1 | R4 | `sh scripts/proofs.sh R4` | the check passes |
 | [x] | 6 | Prove R5 | 1 | R5 | `sh scripts/proofs.sh R5` | the check passes |
