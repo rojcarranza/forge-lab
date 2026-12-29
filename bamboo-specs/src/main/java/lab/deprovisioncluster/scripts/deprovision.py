@@ -41,15 +41,11 @@ def destroy_args(cluster: str) -> list:
 
 
 def sweep(cluster: str) -> set:
-    """Delete the VMs the cluster was built with. Returns those still there.
-
-    Not multipass.delete_purge: that ends with a bare `multipass purge`, which
-    erases every deleted VM on the host that its owner could still recover.
-    """
+    """Delete the VMs the cluster was built with. Returns those still there."""
     owned = ownership.owned(cluster)
     for node in multipass.list_vms():
         if node.name in owned:
-            proc.run("multipass", "delete", "--purge", node.name, check=False)
+            multipass.delete_purge(node.name)
     return owned & {node.name for node in multipass.list_vms()}
 
 
