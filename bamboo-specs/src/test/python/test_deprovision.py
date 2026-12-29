@@ -1,5 +1,7 @@
 """Orchestration tests for the teardown order, with every external call stubbed."""
 
+import json
+
 import deprovision
 import pytest
 from forgelab import ownership
@@ -40,8 +42,11 @@ def lab(tmp_path, monkeypatch):
             self.vms = []
             self.undeletable = set()
 
-        def list_vms(self, prefix=""):
-            return [n for n in self.vms if n.name.startswith(prefix)]
+        def run_out(self, *args):
+            assert args == ("multipass", "list", "--format", "json"), args
+            return json.dumps(
+                {"list": [{"name": n.name, "ipv4": n.ips} for n in self.vms]}
+            )
 
         def run(self, *args, check=True):
             assert args[:3] == ("multipass", "delete", "--purge"), args
@@ -55,9 +60,9 @@ def lab(tmp_path, monkeypatch):
     ssh_dir.mkdir()
 
     monkeypatch.setattr(deprovision, "terraform", fake_tf)
-    monkeypatch.setattr(deprovision, "multipass", fake_mp)
     monkeypatch.setattr(deprovision.proc, "require_tools", lambda *_: None)
     monkeypatch.setattr(deprovision.proc, "run", fake_mp.run)
+    monkeypatch.setattr(deprovision.proc, "run_out", fake_mp.run_out)
     registry_dir = tmp_path / "cluster_registered"
     registry_dir.mkdir()
     monkeypatch.setattr(deprovision.paths, "INV_DIR", inv_dir)

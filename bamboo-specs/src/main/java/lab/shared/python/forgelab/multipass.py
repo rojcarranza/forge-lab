@@ -44,8 +44,10 @@ def list_vms(prefix: str = "") -> list:
     return parse_list(proc.run_out("multipass", "list", "--format", "json"), prefix)
 
 
-def delete_purge(names):
-    """Best-effort removal of leftover VMs — failures here must not abort a teardown."""
-    for name in names:
-        proc.run("multipass", "delete", "--purge", name, check=False)
-    proc.run("multipass", "purge", check=False)
+def delete_purge(name: str):
+    """Best-effort: a VM that will not go must not abort a teardown, so no error.
+
+    Never a bare `multipass purge`: it erases every deleted VM on the host that
+    its owner could still recover.
+    """
+    proc.run("multipass", "delete", "--purge", name, check=False)
