@@ -12,7 +12,6 @@ a run that gets that far ends there. A case is words split by spaces:
 """
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -111,7 +110,7 @@ def answer(line):
                 "HOME": str(world / "home"), "TMPDIR": str(world / "home/tmp"), "PATH": str(bin_dir),
                 "PYTHONDONTWRITEBYTECODE": "1", "CALLS": str(calls), "LISTING": text, "LIST_EXIT": code,
             },
-            cwd=world, capture_output=True, text=True,
+            cwd=world, capture_output=True, text=True, check=False,
         )
         after = files(world)
         called = [call for call in calls.read_text().splitlines() if call != LIST]
